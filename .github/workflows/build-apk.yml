@@ -2,6 +2,8 @@ name: Build & Update BloxVerse APK
 
 on:
   push:
+    paths-ignore:
+      - 'apk/**'
   workflow_dispatch:
 
 permissions:
@@ -9,6 +11,7 @@ permissions:
 
 jobs:
   build-apk:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
 
     steps:
@@ -37,21 +40,32 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Prepare downloadable APK
+      - name: Copy APK to apk/BloxVerse.1.0.apk
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk BloxVerse.apk
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/app-debug.apk apk/BloxVerse.1.0.apk
+
+      - name: Commit updated APK to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/BloxVerse.1.0.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Update apk/BloxVerse.1.0.apk [skip ci]"
+            git push
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: BloxVerse-APK
-          path: BloxVerse.apk
+          path: apk/BloxVerse.1.0.apk
 
       - name: Update Latest Release APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: BloxVerse Latest APK
-          body: Automatically built and updated from commit ${{ github.sha }}. Download **BloxVerse.apk** below.
-          files: BloxVerse.apk
+          body: Automatically built and updated from commit ${{ github.sha }}. Download **BloxVerse.1.0.apk** below.
+          files: apk/BloxVerse.1.0.apk
           make_latest: true
