@@ -1,0 +1,57 @@
+name: Build & Update BloxVerse APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare debug signing keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build BloxVerse APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare downloadable APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk BloxVerse.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BloxVerse-APK
+          path: BloxVerse.apk
+
+      - name: Update Latest Release APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: BloxVerse Latest APK
+          body: Automatically built and updated from commit ${{ github.sha }}. Download **BloxVerse.apk** below.
+          files: BloxVerse.apk
+          make_latest: true

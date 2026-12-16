@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>BloxVerse Mobile</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg-deep: #111214;
+    --bg-nav: #191B1D;
+    --bg-card: #232527;
+    --bg-elevated: #2D3033;
+    --bg-input: #1A1C1E;
+    --green: #00B06F;
+    --green-dark: #008A57;
+    --gold: #F5B841;
+    --blue: #3B82F6;
+    --red: #EF4444;
+    --text: #FFFFFF;
+    --text-dim: #A6ACB5;
+    --border: rgba(255,255,255,0.08);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg-deep); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overscroll-behavior: none;
+  }
+  input, textarea, select { user-select: text; -webkit-user-select: text; font-family: inherit; }
+  button { font-family: inherit; cursor: pointer; border: none; outline: none; color: inherit; background: none; }
+  .hidden { display: none !important; }
+
+  /* App Shell */
+  #app-shell {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    background: var(--bg-deep);
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+  .top-header {
+    height: 54px; padding: 0 12px; background: var(--bg-nav);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; z-index: 20;
+  }
+  .brand-pill {
+    display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; letter-spacing: 0.2px;
+  }
+  .r-logo {
+    width: 24px; height: 24px; border-radius: 5px; background: #fff; position: relative;
+    transform: rotate(-12deg); flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .r-logo::after {
+    content: ""; width: 8px; height: 8px; background: var(--bg-nav); border-radius: 2px;
+  }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .robux-pill {
+    display: flex; align-items: center; gap: 5px; background: var(--bg-elevated);
+    padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; color: var(--gold);
+    border: 1px solid rgba(245,184,65,0.28); min-height: 36px;
+  }
+  .robux-hex {
+    width: 15px; height: 15px; border-radius: 4px; border: 2px solid var(--gold);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900;
+  }
+  .icon-pill-btn {
+    min-width: 40px; height: 40px; border-radius: 10px; background: var(--bg-elevated);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 16px; position: relative;
+  }
+  .owner-badge {
+    background: linear-gradient(135deg, #F5B841, #D97706); color: #111214;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.4px;
+  }
+
+  /* Quick Sub-Nav Strip */
+  .sub-nav-strip {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: #151719; border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0; scrollbar-width: none;
+  }
+  .sub-nav-strip::-webkit-scrollbar { display: none; }
+  .quick-chip {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 8px 12px; border-radius: 999px; background: var(--bg-card);
+    color: var(--text-dim); font-size: 12px; font-weight: 700; min-height: 36px;
+    border: 1px solid var(--border);
+  }
+  .quick-chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .quick-chip.owner-chip { background: linear-gradient(135deg, #78350F, #B45309); color: #FEF3C7; border-color: var(--gold); }
+
+  /* Main Content Scroll */
+  #main-content {
+    flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    height: 62px; background: var(--bg-nav); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); flex-shrink: 0; z-index: 20;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; color: var(--text-dim); font-size: 11px; font-weight: 600; min-height: 48px;
+  }
+  .nav-btn.active { color: #fff; }
+  .nav-btn .nav-ico { font-size: 19px; line-height: 1; }
+  .nav-btn.active .nav-ico { transform: scale(1.1); }
+
+  /* Cards & Grids */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px;
+  }
+  .section-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .section-sub { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+  .hero-banner {
+    background: linear-gradient(135deg, #16302B 0%, #1F2937 60%, #191B1D 100%);
+    border: 1px solid rgba(0,176,111,0.35); border-radius: 16px; padding: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;
+  }
+  .game-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .game-row-scroll {
+    display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+  }
+  .game-row-scroll::-webkit-scrollbar { display: none; }
+  .game-row-scroll .game-card { width: 158px; flex-shrink: 0; }
+  .game-card {
+    background: var(--bg-card); border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border); display: flex; flex-direction: column;
+    transition: transform 0.12s ease;
+  }
+  .game-card:active { transform: scale(0.97); }
+  .game-thumb {
+    height: 102px; position: relative; display: flex; align-items: flex-end; justify-content: flex-start;
+    padding: 8px; overflow: hidden;
+  }
+  .game-thumb-badge {
+    position: relative; z-index: 2; font-size: 10px; font-weight: 800;
+    background: rgba(17,18,20,0.78); padding: 3px 7px; border-radius: 6px; backdrop-filter: blur(4px);
+  }
+  .game-thumb-art {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 40px; opacity: 0.9;
+  }
+  .game-info { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .game-title {
+    font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .game-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-dim); font-weight: 600;
+  }
+  .like-txt { color: #34D399; }
+
+  /* Friends Strip & Cards */
+  .friends-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .friends-strip::-webkit-scrollbar { display: none; }
+  .friend-mini {
+    width: 84px; flex-shrink: 0; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .avatar-dot-wrap { position: relative; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
+  .status-dot {
+    position: absolute; bottom: -2px; right: -2px; width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid var(--bg-card);
+  }
+  .dot-ingame { background: var(--green); }
+  .dot-online { background: var(--blue); }
+  .dot-offline { background: #6B7280; }
+  .friend-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+  }
+
+  /* Buttons & Inputs */
+  .btn-primary {
+    background: var(--green); color: #fff; font-weight: 800; border-radius: 12px;
+    padding: 12px 16px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 15px;
+  }
+  .btn-primary:active { background: var(--green-dark); transform: scale(0.98); }
+  .btn-secondary {
+    background: var(--bg-elevated); color: #fff; font-weight: 700; border-radius: 12px;
+    padding: 10px 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.4);
+    font-weight: 700; border-radius: 10px; padding: 8px 12px; min-height: 40px; font-size: 12px;
+  }
+  .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; border-radius: 9px; }
+  .input-box {
+    width: 100%; background: var(--bg-input); color: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; font-size: 14px; outline: none;
+  }
+  .input-box:focus { border-color: var(--green); }
+  .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .cat-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .cat-chips::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    padding: 8px 14px; border-radius: 999px; background: var(--bg-card); color: var(--text-dim);
+    font-size: 12px; font-weight: 700; white-space: nowrap; min-height: 36px; border: 1px solid var(--border);
+  }
+  .cat-chip.active { background: #fff; color: #111214; }
+
+  /* 3D Shop & Studio Viewports */
+  .preview-stage {
+    width: 100%; height: 230px; border-radius: 16px; overflow: hidden; position: relative;
+    background: radial-gradient(circle at 50% 35%, #2B3344 0%, #14161A 100%);
+    border: 1px solid var(--border); margin-bottom: 12px; touch-action: none;
+  }
+  .preview-hint {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(17,18,20,0.72); padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; color: var(--text-dim); pointer-events: none;
+  }
+  .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .shop-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .shop-card.equipped { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+  .shop-swatch {
+    height: 54px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px;
+  }
+
+  /* Quest & Server & Panel Cards */
+  .panel-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; margin-bottom: 10px;
+  }
+  .progress-track {
+    width: 100%; height: 8px; border-radius: 999px; background: #141619; overflow: hidden; margin: 6px 0;
+  }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.25s; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
+    display: flex; align-items: flex-end; justify-content: center; padding: 0;
+  }
+  .modal-sheet {
+    width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+    background: var(--bg-nav); border-top-left-radius: 22px; border-top-right-radius: 22px;
+    border-top: 1px solid var(--border); padding: 16px 16px calc(20px + var(--safe-bottom));
+    animation: slideUp 0.18s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(36px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .modal-close {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elevated);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+
+  /* Auth Screen */
+  #auth-overlay {
+    position: fixed; inset: 0; z-index: 80; background: radial-gradient(circle at top, #1D2A3A 0%, #111214 68%);
+    display: flex; flex-direction: column; justify-content: center; padding: 20px; overflow-y: auto;
+  }
+  .auth-box {
+    width: 100%; max-width: 400px; margin: 0 auto; background: var(--bg-nav);
+    border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+  }
+
+  /* Roblox Loading Screen */
+  #loading-screen {
+    position: fixed; inset: 0; z-index: 90; background: #0E1013;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    text-align: center;
+  }
+  .loading-spinner {
+    width: 54px; height: 54px; border-radius: 12px; border: 4px solid rgba(255,255,255,0.16);
+    border-top-color: var(--green); animation: spin 0.9s linear infinite; margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 3D Game Viewport & Mobile Touch Controls */
+  #game-viewport {
+    position: fixed; inset: 0; z-index: 50; background: #0D1117; overflow: hidden; touch-action: none;
+  }
+  #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hud-top-left {
+    position: absolute; top: calc(10px + var(--safe-top)); left: 10px;
+    display: flex; align-items: center; gap: 8px; z-index: 55;
+  }
+  .hud-top-right {
+    position: absolute; top: calc(10px + var(--safe-top)); right: 10px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px; z-index: 55;
+  }
+  .hud-btn {
+    min-width: 46px; height: 46px; border-radius: 12px; background: rgba(25,27,29,0.78);
+    backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.14);
+    display: flex; align-items: center; justify-content: center; padding: 0 11px; font-weight: 800; font-size: 13px;
+  }
+  .hud-score-pill {
+    background: rgba(17,18,20,0.8); border: 1px solid rgba(245,184,65,0.35);
+    border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; color: var(--gold);
+  }
+  .hud-leaderboard {
+    width: 185px; background: rgba(17,18,20,0.78); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px; font-size: 11px;
+  }
+  .lb-row { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .lb-row:last-child { border-bottom: none; }
+
+  /* Chat Box */
+  .hud-chat {
+    position: absolute; top: calc(64px + var(--safe-top)); left: 10px; width: min(290px, 76vw);
+    background: rgba(17,18,20,0.78); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 8px; z-index: 56;
+  }
+  .chat-messages { max-height: 130px; overflow-y: auto; font-size: 12px; line-height: 1.35; margin-bottom: 6px; }
+  .chat-msg { margin-bottom: 4px; word-break: break-word; }
+
+  /* Virtual Thumbstick & Action Buttons */
+  #thumbstick-zone {
+    position: absolute; left: 14px; bottom: calc(20px + var(--safe-bottom));
+    width: 136px; height: 136px; z-index: 55; touch-action: none;
+  }
+  .stick-base {
+    width: 118px; height: 118px; margin: 9px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25);
+    position: relative;
+  }
+  .stick-knob {
+    width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.78);
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .right-controls {
+    position: absolute; right: 16px; bottom: calc(22px + var(--safe-bottom));
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 55;
+  }
+  .sub-action-row { display: flex; gap: 8px; }
+  .ctrl-circle {
+    width: 52px; height: 52px; border-radius: 50%; background: rgba(25,27,29,0.8);
+    border: 2px solid rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; touch-action: none;
+  }
+  .ctrl-circle.active { background: var(--green); border-color: #fff; }
+  .jump-btn {
+    width: 78px; height: 78px; border-radius: 50%; background: rgba(0,176,111,0.88);
+    border: 3px solid rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; box-shadow: 0 6px 18px rgba(0,0,0,0.45); touch-action: none;
+  }
+  .jump-btn:active { transform: scale(0.92); background: var(--green-dark); }
+
+  /* Hotbar */
+  .hud-hotbar {
+    position: absolute; left: 50%; bottom: calc(16px + var(--safe-bottom)); transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 55;
+  }
+  .hotbar-slot {
+    width: 52px; height: 52px; border-radius: 12px; background: rgba(25,27,29,0.82);
+    border: 2px solid rgba(255,255,255,0.16); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 18px; position: relative;
+  }
+  .hotbar-slot span { font-size: 9px; font-weight: 700; color: var(--text-dim); margin-top: 1px; }
+  .hotbar-slot.active { border-color: var(--green); background: rgba(0,176,111,0.28); }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+    background: #1F2937; color: #fff; border: 1px solid rgba(255,255,255,0.18);
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: none;
+    max-width: 90vw; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="hidden"></div>
+
+<!-- Auth Overlay -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div class="r-logo" style="width:32px;height:32px;"></div>
+      <div>
+        <div style="font-size:20px;font-weight:900;">BloxVerse</div>
+        <div style="font-size:12px;color:var(--text-dim);">Mobile 3D Multi-Game Platform</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button id="auth-tab-login" class="btn-primary" style="flex:1;min-height:42px;">Log In</button>
+      <button id="auth-tab-signup" class="btn-secondary" style="flex:1;min-height:42px;">Sign Up</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="auth-username" class="input-box" placeholder="Username (e.g. BloxHero99)" maxlength="20" autocomplete="username" />
+      <input id="auth-password" class="input-box" type="password" placeholder="Password (min 4 chars)" maxlength="32" autocomplete="current-password" />
+      <div id="auth-error" style="color:#FCA5A5;font-size:12px;font-weight:600;min-height:16px;"></div>
+      <button id="auth-submit-btn" class="btn-primary">Log In &amp; Play</button>
+      <button id="auth-quick-btn" class="btn-secondary">Quick Starter Account</button>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--text-dim);text-align:center;">
+      100% Free Robux — earned by playing games, quests &amp; daily rewards.
+    </div>
+  </div>
+</div>
+
+<!-- Main App Shell -->
+<div id="app-shell" class="hidden">
+  <header class="top-header">
+    <div class="brand-pill" id="header-profile-btn" role="button" tabindex="0">
+      <div class="r-logo"></div>
+      <span id="hdr-username">Player</span>
+      <span id="hdr-owner-badge" class="owner-badge hidden">OWNER</span>
+    </div>
+    <div class="header-actions">
+      <button class="robux-pill" id="hdr-robux-btn" title="Earned Free Robux">
+        <span class="robux-hex">R$</span>
+        <span id="hdr-robux">0</span>
+      </button>
+      <button class="icon-pill-btn" id="hdr-sound-btn" aria-label="Toggle Sound">🔊</button>
+      <button class="icon-pill-btn" id="hdr-account-btn" aria-label="Account Menu">👤</button>
+    </div>
+  </header>
+
+  <div class="sub-nav-strip">
+    <button class="quick-chip" data-view="quests">🏆 Quests</button>
+    <button class="quick-chip" data-view="servers">🌐 Servers</button>
+    <button class="quick-chip" data-view="redeem">🎁 Redeem Code</button>
+    <button class="quick-chip owner-chip hidden" id="chip-owner-panel" data-view="owner">👑 Owner Panel</button>
+    <button class="quick-chip" id="chip-net-status">🔴 Offline (Connect)</button>
+  </div>
+
+  <main id="main-content"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home"><span class="nav-ico">🏠</span><span>Home</span></button>
+    <button class="nav-btn" data-view="discover"><span class="nav-ico">🧭</span><span>Discover</span></button>
+    <button class="nav-btn" data-view="friends"><span class="nav-ico">👥</span><span>Friends</span></button>
+    <button class="nav-btn" data-view="shop"><span class="nav-ico">👕</span><span>Avatar</span></button>
+    <button class="nav-btn" data-view="create"><span class="nav-ico">🛠️</span><span>Create</span></button>
+  </nav>
+</div>
+
+<!-- Game Details Modal -->
+<div id="game-details-modal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div style="font-size:18px;font-weight:900;" id="gd-title">Game Title</div>
+      <button class="modal-close" id="gd-close-btn">✕</button>
+    </div>
+    <div id="gd-banner" style="height:140px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:58px;margin-bottom:12px;position:relative;overflow:hidden;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <div style="font-size:13px;color:var(--text-dim);">By <strong id="gd-creator" style="color:#fff;">Creator</strong></div>
+        <div style="font-size:12px;color:#34D399;font-weight:700;margin-top:2px;" id="gd-stats">95% Likes • 1.2K Active</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="gd-like-btn" class="btn-secondary btn-sm">👍 Like</button>
+        <button id="gd-fav-btn" class="btn-secondary btn-sm">⭐ Fav</button>
+      </div>
+    </div>
+    <button id="gd-play-btn" class="btn-primary" style="width:100%;margin-bottom:12px;">▶ Play Now</button>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button id="gd-tab-about" class="cat-chip active" style="flex:1;">About</button>
+      <button id="gd-tab-servers" class="cat-chip" style="flex:1;">Servers</button>
+    </div>
+    <div id="gd-about-body"></div>
+    <div id="gd-servers-body" class="hidden"></div>
+  </div>
+</div>
+
+<!-- Account / Settings Modal -->
+<div id="account-modal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div style="font-size:18px;font-weight:900;">Account &amp; Connection</div>
+      <button class="modal-close" id="acc-close-btn">✕</button>
+    </div>
+    <div id="acc-modal-body"></div>
+  </div>
+</div>
+
+<!-- Loading Screen -->
+<div id="loading-screen" class="hidden">
+  <div class="loading-spinner"></div>
+  <div id="load-title" style="font-size:22px;font-weight:900;margin-bottom:4px;">Loading Experience...</div>
+  <div id="load-creator" style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">By BloxVerse Studio</div>
+  <div style="width:min(260px,80vw);height:8px;background:#232527;border-radius:999px;overflow:hidden;margin-bottom:14px;">
+    <div id="load-bar" style="height:100%;width:10%;background:var(--green);transition:width 0.25s;"></div>
+  </div>
+  <div id="load-tip" style="font-size:12px;color:var(--text-dim);max-width:300px;">Tip: Use the hotbar coils on the bottom center to boost speed and jump height!</div>
+</div>
+
+<!-- 3D In-Game Viewport & Touch HUD -->
+<div id="game-viewport" class="hidden">
+  <canvas id="game-canvas"></canvas>
+
+  <div class="hud-top-left">
+    <button class="hud-btn" id="hud-menu-btn" aria-label="Roblox Menu">
+      <div class="r-logo" style="width:20px;height:20px;"></div>
+    </button>
+    <button class="hud-btn" id="hud-chat-btn" aria-label="Chat">💬</button>
+    <div class="hud-score-pill" id="hud-objective">🪙 0 | +0 R$</div>
+  </div>
+
+  <div class="hud-top-right">
+    <button class="hud-btn" id="hud-lb-toggle" style="min-height:38px;height:38px;font-size:12px;">🏆 Players</button>
+    <div id="hud-leaderboard" class="hud-leaderboard"></div>
+  </div>
+
+  <div id="hud-chat-box" class="hud-chat hidden">
+    <div id="hud-chat-msgs" class="chat-messages"></div>
+    <div style="display:flex;gap:4px;margin-bottom:6px;overflow-x:auto;">
+      <button class="btn-secondary btn-sm quick-say" data-msg="GG!">GG!</button>
+      <button class="btn-secondary btn-sm quick-say" data-msg="Follow me!">Follow me!</button>
+      <button class="btn-secondary btn-sm quick-say" data-msg="Nice avatar!">Nice avatar!</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <input id="hud-chat-input" class="input-box" style="padding:7px 10px;font-size:12px;" placeholder="Safe chat..." maxlength="90" />
+      <button id="hud-chat-send" class="btn-primary btn-sm">Send</button>
+    </div>
+  </div>
+
+  <div id="thumbstick-zone">
+    <div class="stick-base"><div id="stick-knob" class="stick-knob"></div></div>
+  </div>
+
+  <div class="hud-hotbar">
+    <button class="hotbar-slot" id="slot-speed" data-tool="speed">⚡<span>Speed</span></button>
+    <button class="hotbar-slot" id="slot-jump" data-tool="jump">🌀<span>Jump</span></button>
+    <button class="hotbar-slot" id="slot-dash" data-tool="dash">🪝<span>Dash</span></button>
+  </div>
+
+  <div class="right-controls">
+    <div class="sub-action-row">
+      <button class="ctrl-circle" id="btn-zoom-out">－</button>
+      <button class="ctrl-circle" id="btn-zoom-in">＋</button>
+      <button class="ctrl-circle" id="btn-shiftlock">🔒</button>
+      <button class="ctrl-circle" id="btn-sprint">🏃</button>
+    </div>
+    <button class="jump-btn" id="btn-jump">⬆</button>
+  </div>
+</div>
+
+<!-- In-Game Roblox Pause Menu Modal -->
+<div id="ingame-menu-modal" class="modal-backdrop hidden" style="z-index:70;">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div style="font-size:18px;font-weight:900;" id="igm-game-title">Game Menu</div>
+      <button class="modal-close" id="igm-close-btn">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <button id="igm-tab-players" class="cat-chip active" style="flex:1;">Players</button>
+      <button id="igm-tab-settings" class="cat-chip" style="flex:1;">Settings</button>
+    </div>
+    <div id="igm-players-body"></div>
+    <div id="igm-settings-body" class="hidden"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button id="igm-reset-btn" class="btn-secondary" style="flex:1;">🔄 Reset Character</button>
+      <button id="igm-leave-btn" class="btn-danger" style="flex:1;min-height:44px;font-size:14px;">🚪 Leave Game</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__loadThreeFallback = function() {
+  if (window.__threeFallbackTried) return;
+  window.__threeFallbackTried = true;
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  document.head.appendChild(s);
+};
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    var rad = typeof r === 'number' ? r : 0;
+    this.beginPath();
+    this.moveTo(x + rad, y);
+    this.arcTo(x + w, y, x + w, y + h, rad);
+    this.arcTo(x + w, y + h, x, y + h, rad);
+    this.arcTo(x, y + h, x, y, rad);
+    this.arcTo(x, y, x + w, y, rad);
+    this.closePath();
+    return this;
+  };
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js" onerror="window.__loadThreeFallback()"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+(function() {
+  "use strict";
+
+  /* ==================== PROCEDURAL WEB AUDIO ENGINE ==================== */
+  const AudioEngine = {
+    ctx: null,
+    muted: false,
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(()=>{});
+      return this.ctx;
+    },
+    tone(freq, endFreq, dur, type = "sine", vol = 0.14) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    },
+    playClick() { this.tone(560, 740, 0.055, "triangle", 0.09); },
+    playJump() { this.tone(240, 560, 0.14, "sine", 0.13); },
+    playCoin() {
+      this.tone(880, 1175, 0.09, "sine", 0.14);
+      setTimeout(() => this.tone(1320, 1760, 0.12, "triangle", 0.12), 55);
+    },
+    playRespawn() {
+      this.tone(320, 110, 0.24, "sawtooth", 0.12);
+      setTimeout(() => this.tone(210, 85, 0.22, "square", 0.08), 110);
+    },
+    playPurchase() {
+      this.tone(660, 880, 0.09, "triangle", 0.13);
+      setTimeout(() => this.tone(990, 1320, 0.14, "sine", 0.14), 70);
+    },
+    playUnlock() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, f * 1.02, 0.16, "triangle", 0.13), i * 75));
+    },
+    playPiano(freq) { this.tone(freq, freq * 0.995, 0.35, "sine", 0.16); }
+  };
+
+  /* ==================== DEFAULT GAMES CATALOG (POPULAR + LESSER-KNOWN) ==================== */
+  const DEFAULT_GAMES = [
+    {
+      id: "mega-obby", title: "Tower of Mega Obby", creator: "BloxBuildStudios",
+      category: "Obby", badge: "Popular", likes: 96, activeBase: 2480, icon: "🧗",
+      thumbGrad: "linear-gradient(135deg,#00B06F,#1D4ED8)",
+      description: "Climb colorful stud platforms, dodge spinning laser sweepers, hit checkpoints, and claim the Sky Crown!",
+      world: { template: "obby", skyColor: "#38BDF8", groundColor: "#22C55E", accentColor: "#FACC15", gravity: 1.0, speed: 1.0, obstacleCount: 18, movingPlatforms: true, hazards: true, collectibles: true, timeOfDay: "day" }
+    },
+    {
+      id: "natural-disaster", title: "Natural Disaster Island", creator: "StickMasterSim",
+      category: "Action", badge: "Popular", likes: 94, activeBase: 1940, icon: "🌋",
+      thumbGrad: "linear-gradient(135deg,#DC2626,#F97316)",
+      description: "Survive falling meteors, rising island floods, and shockwaves! Climb the Watchtower for shelter and earn survival Robux.",
+      world: { template: "disaster", skyColor: "#F97316", groundColor: "#4D7C0F", accentColor: "#EF4444", gravity: 1.0, speed: 1.05, obstacleCount: 14, movingPlatforms: false, hazards: true, collectibles: true, timeOfDay: "sunset" }
+    },
+    {
+      id: "adopt-pet", title: "Adopt & Pet Paradise", creator: "DreamCraftTeam",
+      category: "Chill & Niche", badge: "Popular", likes: 93, activeBase: 3120, icon: "🐶",
+      thumbGrad: "linear-gradient(135deg,#EC4899,#8B5CF6)",
+      description: "Explore a pastel plaza with your bouncy 3D cube pet buddy, visit the fountain park, and gather golden treats.",
+      world: { template: "chill", skyColor: "#7DD3FC", groundColor: "#4ADE80", accentColor: "#F472B6", gravity: 0.95, speed: 1.05, obstacleCount: 12, movingPlatforms: false, hazards: false, collectibles: true, timeOfDay: "day", hasPet: true }
+    },
+    {
+      id: "brookhaven-rp", title: "Brookhaven Town RP", creator: "WolfpaqVerse",
+      category: "Chill & Niche", badge: "Popular", likes: 91, activeBase: 4100, icon: "🏘️",
+      thumbGrad: "linear-gradient(135deg,#0EA5E9,#10B981)",
+      description: "Hang out across stylized houses, town square, speed-boost roads, and park chill spots with friends.",
+      world: { template: "town", skyColor: "#60A5FA", groundColor: "#64748B", accentColor: "#38BDF8", gravity: 1.0, speed: 1.12, obstacleCount: 16, movingPlatforms: false, hazards: false, collectibles: true, timeOfDay: "day" }
+    },
+    {
+      id: "bee-swarm", title: "Bee Swarm Meadow", creator: "OnettLab",
+      category: "Simulator", badge: "Popular", likes: 97, activeBase: 1620, icon: "🐝",
+      thumbGrad: "linear-gradient(135deg,#EAB308,#16A34A)",
+      description: "Collect glowing flower pollen orbs across terraced meadow hills and bring your harvest to the golden hive!",
+      world: { template: "simulator", skyColor: "#93C5FD", groundColor: "#65A30D", accentColor: "#FACC15", gravity: 0.98, speed: 1.08, obstacleCount: 16, movingPlatforms: false, hazards: false, collectibles: true, timeOfDay: "day" }
+    },
+    {
+      id: "mystery-mansion", title: "Murder Mystery Mansion", creator: "NikilisPlay",
+      category: "Action", badge: "Popular", likes: 92, activeBase: 1450, icon: "🕵️",
+      thumbGrad: "linear-gradient(135deg,#312E81,#991B1B)",
+      description: "Sneak through twilight mansion courtyards, collect golden clues, and outsmart patrolling shadow guards!",
+      world: { template: "arena", skyColor: "#1E1B4B", groundColor: "#374151", accentColor: "#F43F5E", gravity: 1.0, speed: 1.08, obstacleCount: 16, movingPlatforms: false, hazards: true, collectibles: true, timeOfDay: "night" }
+    },
+    {
+      id: "lumber-tycoon", title: "Lumber Tycoon Woods", creator: "DefaultioCraft",
+      category: "Simulator", badge: "Niche Gem", likes: 90, activeBase: 410, icon: "🪵",
+      thumbGrad: "linear-gradient(135deg,#78350F,#15803D)",
+      description: "Roam the pine forest, grab glowing timber blocks, and deliver them to your automated sawmill pad for Robux.",
+      world: { template: "simulator", skyColor: "#78B7E8", groundColor: "#3F6212", accentColor: "#D97706", gravity: 1.0, speed: 1.0, obstacleCount: 15, movingPlatforms: false, hazards: false, collectibles: true, timeOfDay: "day" }
+    },
+    {
+      id: "flood-escape", title: "Flood Escape Lab", creator: "CrazyBloxDev",
+      category: "Obby", badge: "Niche Gem", likes: 95, activeBase: 580, icon: "🌊",
+      thumbGrad: "linear-gradient(135deg,#0284C7,#22D3EE)",
+      description: "Race upward through a neon research facility before the rising glow-tide reaches the catwalks!",
+      world: { template: "flood", skyColor: "#0F172A", groundColor: "#334155", accentColor: "#22D3EE", gravity: 0.96, speed: 1.1, obstacleCount: 18, movingPlatforms: true, hazards: true, collectibles: true, timeOfDay: "neon" }
+    },
+    {
+      id: "super-bomb", title: "Super Bomb Survival", creator: "PolyhexArena",
+      category: "Action", badge: "Niche Gem", likes: 94, activeBase: 530, icon: "💣",
+      thumbGrad: "linear-gradient(135deg,#7C3AED,#EC4899)",
+      description: "Dodge bouncing sky bombs and shock-rings across a neon arena! Grab coins between blasts.",
+      world: { template: "bomb", skyColor: "#18181B", groundColor: "#27272A", accentColor: "#A855F7", gravity: 1.0, speed: 1.15, obstacleCount: 12, movingPlatforms: true, hazards: true, collectibles: true, timeOfDay: "neon" }
+    },
+    {
+      id: "theme-park-sky", title: "Theme Park Skyway", creator: "DenSBuilder",
+      category: "Chill & Niche", badge: "Niche Gem", likes: 89, activeBase: 340, icon: "🎡",
+      thumbGrad: "linear-gradient(135deg,#2563EB,#F59E0B)",
+      description: "Explore floating coaster arches, skyway booths, bounce pads, and carnival lookouts high above the clouds.",
+      world: { template: "obby", skyColor: "#60A5FA", groundColor: "#E2E8F0", accentColor: "#F59E0B", gravity: 0.85, speed: 1.08, obstacleCount: 16, movingPlatforms: true, hazards: false, collectibles: true, timeOfDay: "day" }
+    },
+    {
+      id: "starlight-cafe", title: "Starlight Chill Café", creator: "CozyVoxel",
+      category: "Chill & Niche", badge: "Hidden Gem", likes: 96, activeBase: 275, icon: "☕",
+      thumbGrad: "linear-gradient(135deg,#312E81,#0D9488)",
+      description: "Relax on a twilight rooftop café, step on glowing piano floor tiles that play real notes, and chat with friends.",
+      world: { template: "cafe", skyColor: "#0F172A", groundColor: "#1E293B", accentColor: "#2DD4BF", gravity: 0.92, speed: 1.0, obstacleCount: 12, movingPlatforms: false, hazards: false, collectibles: true, timeOfDay: "night" }
+    },
+    {
+      id: "dungeon-ruins", title: "Dungeon Quest Ruins", creator: "ValkyrieForge",
+      category: "Action", badge: "Hidden Gem", likes: 91, activeBase: 460, icon: "⚔️",
+      thumbGrad: "linear-gradient(135deg,#475569,#10B981)",
+      description: "Leap across ancient temple rune pillars, dodge stone sentinel patrols, and loot emerald relic chests!",
+      world: { template: "arena", skyColor: "#111827", groundColor: "#4B5563", accentColor: "#10B981", gravity: 1.0, speed: 1.05, obstacleCount: 17, movingPlatforms: true, hazards: true, collectibles: true, timeOfDay: "night" }
+    }
+  ];
+
+  /* ==================== AVATAR SHOP CATALOG (100% FREE EARNED ROBUX) ==================== */
+  const SHOP_ITEMS = [
+    // Outfits
+    { id: "outfit_classic", type: "outfit", name: "Blox Classic", price: 0, icon: "🟦", shirt: "#2563EB", pants: "#1E293B", skin: "#FCD34D" },
+    { id: "outfit_emerald", type: "outfit", name: "Emerald Ninja", price: 100, icon: "🟩", shirt: "#00B06F", pants: "#111827", skin: "#FDE68A" },
+    { id: "outfit_cyber", type: "outfit", name: "Cyber Neon", price: 220, icon: "🟣", shirt: "#7C3AED", pants: "#0F172A", skin: "#E2E8F0" },
+    { id: "outfit_lava", type: "outfit", name: "Lava Walker", price: 320, icon: "🔥", shirt: "#DC2626", pants: "#27272A", skin: "#FDBA74" },
+    { id: "outfit_royal", type: "outfit", name: "Royal Gold", price: 500, icon: "🟨", shirt: "#F59E0B", pants: "#312E81", skin: "#FDE68A" },
+    { id: "outfit_astro", type: "outfit", name: "Astro Suit", price: 420, icon: "🚀", shirt: "#F8FAFC", pants: "#CBD5E1", skin: "#FDE047" },
+    // Hats
+    { id: "hat_none", type: "hat", name: "No Hat", price: 0, icon: "🚫" },
+    { id: "hat_cap", type: "hat", name: "Blox Cap", price: 60, icon: "🧢" },
+    { id: "hat_tophat", type: "hat", name: "Classic Top Hat", price: 140, icon: "🎩" },
+    { id: "hat_headphones", type: "hat", name: "Pro Headphones", price: 180, icon: "🎧" },
+    { id: "hat_wizard", type: "hat", name: "Starlight Wizard", price: 260, icon: "🧙" },
+    { id: "hat_viking", type: "hat", name: "Viking Helm", price: 300, icon: "🛡️" },
+    { id: "hat_halo", type: "hat", name: "Neon Halo", price: 380, icon: "😇" },
+    { id: "hat_crown", type: "hat", name: "Dominus Crown", price: 650, icon: "👑" },
+    // Faces
+    { id: "face_smile", type: "face", name: "Classic Smile", price: 0, icon: "🙂" },
+    { id: "face_shades", type: "face", name: "Cool Shades", price: 80, icon: "😎" },
+    { id: "face_determined", type: "face", name: "Determined", price: 110, icon: "😤" },
+    { id: "face_visor", type: "face", name: "Cyber Visor", price: 200, icon: "🤖" },
+    { id: "face_starry", type: "face", name: "Starry Eyes", price: 160, icon: "🤩" },
+    // Accessories
+    { id: "acc_none", type: "accessory", name: "No Back Item", price: 0, icon: "🚫" },
+    { id: "acc_pack", type: "accessory", name: "Blox Backpack", price: 90, icon: "🎒" },
+    { id: "acc_cape", type: "accessory", name: "Neon Cape", price: 190, icon: "🦸" },
+    { id: "acc_katana", type: "accessory", name: "Ninja Katana", price: 280, icon: "⚔️" },
+    { id: "acc_jetpack", type: "accessory", name: "Turbo Jetpack", price: 450, icon: "🚀" },
+    { id: "acc_wings", type: "accessory", name: "Sky Wings", price: 550, icon: "🪽" },
+    // Trails
+    { id: "trail_none", type: "trail", name: "No Trail", price: 0, icon: "🚫" },
+    { id: "trail_emerald", type: "trail", name: "Emerald Spark", price: 120, icon: "💚", color: "#00B06F" },
+    { id: "trail_fire", type: "trail", name: "Flame Trail", price: 240, icon: "🔥", color: "#F97316" },
+    { id: "trail_galaxy", type: "trail", name: "Galaxy Dust", price: 340, icon: "🌌", color: "#A855F7" },
+    { id: "trail_rainbow", type: "trail", name: "Rainbow Ribbon", price: 520, icon: "🌈", color: "#EC4899" }
+  ];
+
+  const QUESTS = [
+    { id: "q_play1", title: "First Adventure", desc: "Play any 3D game experience", target: 1, reward: 100, stat: "gamesPlayed" },
+    { id: "q_coins15", title: "Treasure Hunter", desc: "Collect 15 coins across games", target: 15, reward: 160, stat: "coinsCollected" },
+    { id: "q_friend1", title: "Squad Up", desc: "Add a friend to your Friends list", target: 1, reward: 120, stat: "friendsAdded" },
+    { id: "q_create1", title: "World Builder", desc: "Publish a game in Create Studio", target: 1, reward: 250, stat: "gamesCreated" },
+    { id: "q_play5", title: "Blox Explorer", desc: "Launch 5 game sessions", target: 5, reward: 300, stat: "gamesPlayed" }
+  ];
+
+  const DAILY_REWARDS = [50, 75, 100, 140, 180, 240, 400];
+  const LEGACY_BOT_NAMES = ["skyrunner88", "novabuilder", "pixelkitty", "frostknight", "zedastro"];
+
+  /* ==================== STORAGE & ACCOUNT MANAGER ==================== */
+  const KEYS = {
+    ACCOUNTS: "bloxverse_accounts_v1",
+    CURRENT: "bloxverse_current_user_v1",
+    CUSTOM_GAMES: "bloxverse_custom_games_v1",
+    DELETED_GAMES: "bloxverse_deleted_games_v1",
+    BANNED: "bloxverse_banned_users_v1",
+    SERVER_URL: "bloxverse_socket_url_v1",
+    SETTINGS: "bloxverse_settings_v1"
+  };
+
+  const BAD_WORDS = ["badword", "stupid", "idiot", "dumb", "hate", "kill", "noobfail", "trash"];
+  function filterSafeChat(text) {
+    let out = String(text || "").trim().slice(0, 90);
+    BAD_WORDS.forEach(w => {
+      const rx = new RegExp("\\b" + w + "\\b", "gi");
+      out = out.replace(rx, "####");
+    });
+    return out;
+  }
+
+  function simpleHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  const Store = {
+    accounts: {},
+    currentUsername: null,
+    customGames: [],
+    deletedGameIds: [],
+    bannedUsers: [],
+    serverUrl: "",
+    settings: { graphics: "high", sensitivity: 1.0, shiftLock: false, muted: false },
+    servers: [],
+
+    load() {
+      try {
+        this.accounts = JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || "{}");
+        this.currentUsername = localStorage.getItem(KEYS.CURRENT) || null;
+        this.customGames = JSON.parse(localStorage.getItem(KEYS.CUSTOM_GAMES) || "[]");
+        this.deletedGameIds = JSON.parse(localStorage.getItem(KEYS.DELETED_GAMES) || "[]");
+        this.bannedUsers = JSON.parse(localStorage.getItem(KEYS.BANNED) || "[]");
+        this.serverUrl = localStorage.getItem(KEYS.SERVER_URL) || "";
+        this.settings = Object.assign(this.settings, JSON.parse(localStorage.getItem(KEYS.SETTINGS) || "{}"));
+        Object.values(this.accounts).forEach(acc => {
+          if (Array.isArray(acc.friends)) {
+            acc.friends = acc.friends.filter(f => !LEGACY_BOT_NAMES.includes(String(f).toLowerCase()));
+          }
+        });
+      } catch (e) {}
+      AudioEngine.muted = !!this.settings.muted;
+      this.initServers();
+    },
+
+    saveAccounts() { localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(this.accounts)); },
+    saveCatalogState() {
+      localStorage.setItem(KEYS.CUSTOM_GAMES, JSON.stringify(this.customGames));
+      localStorage.setItem(KEYS.DELETED_GAMES, JSON.stringify(this.deletedGameIds));
+    },
+    saveBans() { localStorage.setItem(KEYS.BANNED, JSON.stringify(this.bannedUsers)); },
+    saveSettings() {
+      localStorage.setItem(KEYS.SETTINGS, JSON.stringify(this.settings));
+      localStorage.setItem(KEYS.SERVER_URL, this.serverUrl);
+    },
+
+    createDefaultAccount(username, password) {
+      return {
+        username,
+        passwordHash: simpleHash(password),
+        robux: 150,
+        isOwner: false,
+        ownedItems: ["outfit_classic", "hat_none", "face_smile", "acc_none", "trail_none"],
+        equipped: { outfit: "outfit_classic", hat: "hat_none", face: "face_smile", accessory: "acc_none", trail: "trail_none" },
+        friends: [],
+        likedGames: [],
+        favGames: [],
+        redeemedCodes: [],
+        claimedQuests: [],
+        dailyStreak: 0,
+        lastDailyDay: "",
+        stats: { gamesPlayed: 0, coinsCollected: 0, friendsAdded: 0, gamesCreated: 0 }
+      };
+    },
+
+    getUser() {
+      if (!this.currentUsername) return null;
+      return this.accounts[this.currentUsername.toLowerCase()] || null;
+    },
+
+    signUp(username, password) {
+      const clean = username.trim();
+      if (clean.length < 3) return { ok: false, error: "Username must be at least 3 characters." };
+      if (!/^[a-zA-Z0-9_]+$/.test(clean)) return { ok: false, error: "Use letters, numbers, or _ only." };
+      if (password.length < 4) return { ok: false, error: "Password must be at least 4 characters." };
+      const key = clean.toLowerCase();
+      if (this.accounts[key]) return { ok: false, error: "Username already taken. Try logging in." };
+      this.accounts[key] = this.createDefaultAccount(clean, password);
+      this.currentUsername = key;
+      this.saveAccounts();
+      localStorage.setItem(KEYS.CURRENT, key);
+      return { ok: true };
+    },
+
+    logIn(username, password) {
+      const key = username.trim().toLowerCase();
+      const acc = this.accounts[key];
+      if (!acc) return { ok: false, error: "Account not found. Tap Sign Up first." };
+      if (acc.passwordHash !== simpleHash(password)) return { ok: false, error: "Incorrect password." };
+      if (this.isBanned(acc.username)) return { ok: false, error: "This account is banned by the Owner." };
+      this.currentUsername = key;
+      localStorage.setItem(KEYS.CURRENT, key);
+      return { ok: true };
+    },
+
+    logOut() {
+      this.currentUsername = null;
+      localStorage.removeItem(KEYS.CURRENT);
+    },
+
+    isBanned(username) {
+      return this.bannedUsers.some(b => b.toLowerCase() === String(username).toLowerCase());
+    },
+
+    getAllGames() {
+      const combined = [...this.customGames, ...DEFAULT_GAMES];
+      return combined.filter(g => !this.deletedGameIds.includes(g.id));
+    },
+
+    getGameById(id) {
+      return this.getAllGames().find(g => g.id === id) || this.getAllGames()[0];
+    },
+
+    initServers() {
+      this.servers = [];
+      const games = this.getAllGames();
+      games.slice(0, 8).forEach((g) => {
+        this.servers.push({ id: g.id + "-s1", name: "Server #1", gameId: g.id, players: 0, maxPlayers: 16, ping: 0, vip: false });
+        this.servers.push({ id: g.id + "-s2", name: "Server #2", gameId: g.id, players: 0, maxPlayers: 16, ping: 0, vip: false });
+        this.servers.push({ id: g.id + "-vip", name: "VIP Server", gameId: g.id, players: 0, maxPlayers: 10, ping: 0, vip: true });
+      });
+    },
+
+    getServersForGame(gameId) {
+      let list = this.servers.filter(s => s.gameId === gameId);
+      if (!list.length) {
+        list = [
+          { id: gameId + "-s1", name: "Server #1", gameId, players: 0, maxPlayers: 16, ping: 0, vip: false },
+          { id: gameId + "-vip", name: "VIP Server", gameId, players: 0, maxPlayers: 10, ping: 0, vip: true }
+        ];
+        this.servers.push(...list);
+      }
+      return list;
+    },
+
+    addRobuxToUser(targetUsername, amount) {
+      const key = targetUsername.trim().toLowerCase();
+      if (this.accounts[key]) {
+        this.accounts[key].robux = Math.max(0, (this.accounts[key].robux || 0) + amount);
+        this.saveAccounts();
+        return true;
+      }
+      return false;
+    }
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  /* ==================== TEXTURE & AVATAR RIG ENGINE ==================== */
+  const TextureCache = {
+    studs: {},
+    faces: {},
+    getStudTexture(hexColor, glow = false) {
+      const key = hexColor + (glow ? "_g" : "");
+      if (this.studs[key]) return this.studs[key];
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = hexColor;
+      ctx.fillRect(0, 0, 128, 128);
+      for (let gx = 0; gx < 4; gx++) {
+        for (let gy = 0; gy < 4; gy++) {
+          const cx = gx * 32 + 16, cy = gy * 32 + 16;
+          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = glow ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.12)";
+          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      this.studs[key] = tex;
+      return tex;
+    },
+    getFaceTexture(faceId, skinHex) {
+      const key = faceId + "_" + skinHex;
+      if (this.faces[key]) return this.faces[key];
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = skinHex || "#FCD34D";
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = "#111827"; ctx.strokeStyle = "#111827"; ctx.lineCap = "round";
+      if (faceId === "face_shades") {
+        ctx.fillStyle = "#0F172A";
+        ctx.fillRect(18, 38, 40, 24); ctx.fillRect(70, 38, 40, 24);
+        ctx.fillRect(56, 46, 16, 6);
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.fillRect(22, 42, 12, 5); ctx.fillRect(74, 42, 12, 5);
+        ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(64, 78, 18, 0.2, Math.PI - 0.2); ctx.stroke();
+      } else if (faceId === "face_determined") {
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(28, 36); ctx.lineTo(52, 46); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(100, 36); ctx.lineTo(76, 46); ctx.stroke();
+        ctx.beginPath(); ctx.arc(42, 54, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(86, 54, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(46, 86); ctx.quadraticCurveTo(64, 78, 82, 86); ctx.stroke();
+      } else if (faceId === "face_visor") {
+        ctx.fillStyle = "#0F172A"; ctx.fillRect(14, 34, 100, 32);
+        ctx.fillStyle = "#22D3EE"; ctx.fillRect(20, 42, 88, 14);
+        ctx.fillStyle = "#111827"; ctx.fillRect(46, 84, 36, 6);
+      } else if (faceId === "face_starry") {
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath(); ctx.arc(40, 48, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(88, 48, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(37, 45, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(85, 45, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(64, 76, 20, 0.15, Math.PI - 0.15); ctx.stroke();
+      } else {
+        // Classic Smile
+        ctx.beginPath(); ctx.ellipse(42, 48, 6, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(86, 48, 6, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 5.5;
+        ctx.beginPath(); ctx.arc(64, 72, 20, 0.25, Math.PI - 0.25); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      this.faces[key] = tex;
+      return tex;
+    }
+  };
+
+  function createNameTagSprite(username, isOwner) {
+    const c = document.createElement("canvas");
+    c.width = 320; c.height = 72;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 320, 72);
+    const label = isOwner ? "👑 [OWNER] " + username : username;
+    ctx.font = "bold 24px sans-serif";
+    const w = Math.min(304, ctx.measureText(label).width + 28);
+    const x = (320 - w) / 2;
+    ctx.fillStyle = isOwner ? "rgba(120, 53, 15, 0.85)" : "rgba(17, 18, 20, 0.72)";
+    ctx.beginPath();
+    ctx.roundRect(x, 12, w, 46, 14);
+    ctx.fill();
+    if (isOwner) {
+      ctx.strokeStyle = "#F5B841"; ctx.lineWidth = 3; ctx.stroke();
+    }
+    ctx.fillStyle = isOwner ? "#FDE68A" : "#FFFFFF";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, 160, 36);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const spr = new THREE.Sprite(mat);
+    spr.scale.set(2.4, 0.54, 1);
+    spr.position.set(0, 3.65, 0);
+    return spr;
+  }
+
+  function buildRobloxAvatar(equipped, username, isOwner) {
+    const outfit = SHOP_ITEMS.find(i => i.id === (equipped && equipped.outfit)) || SHOP_ITEMS[0];
+    const skinHex = outfit.skin || "#FCD34D";
+    const shirtHex = outfit.shirt || "#2563EB";
+    const pantsHex = outfit.pants || "#1E293B";
+    const faceId = (equipped && equipped.face) || "face_smile";
+    const hatId = (equipped && equipped.hat) || "hat_none";
+    const accId = (equipped && equipped.accessory) || "acc_none";
+
+    const root = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.45 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.42 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: pantsHex, roughness: 0.55 });
+    const faceMat = new THREE.MeshStandardMaterial({ map: TextureCache.getFaceTexture(faceId, skinHex), roughness: 0.4 });
+
+    // Legs (pivoted at hip y = 1.0)
+    const legGeo = new THREE.BoxGeometry(0.46, 1.0, 0.46);
+    const leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.25, 1.0, 0);
+    const leftLeg = new THREE.Mesh(legGeo, pantsMat); leftLeg.position.y = -0.5; leftLeg.castShadow = true;
+    leftLegPivot.add(leftLeg); root.add(leftLegPivot);
+
+    const rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.25, 1.0, 0);
+    const rightLeg = new THREE.Mesh(legGeo, pantsMat); rightLeg.position.y = -0.5; rightLeg.castShadow = true;
+    rightLegPivot.add(rightLeg); root.add(rightLegPivot);
+
+    // Beveled Torso
+    const torsoGroup = new THREE.Group(); torsoGroup.position.set(0, 1.52, 0);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.04, 0.52), shirtMat);
+    torso.castShadow = true; torso.receiveShadow = true;
+    torsoGroup.add(torso);
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.86, 0.56), shirtMat);
+    torsoGroup.add(chestPlate);
+    root.add(torsoGroup);
+
+    // Arms (pivoted at shoulder y = 1.98)
+    const armGeo = new THREE.BoxGeometry(0.42, 0.98, 0.44);
+    const leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.74, 1.98, 0);
+    const leftArm = new THREE.Mesh(armGeo, skinMat); leftArm.position.y = -0.46; leftArm.castShadow = true;
+    const leftSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.46), shirtMat); leftSleeve.position.y = -0.16;
+    leftArmPivot.add(leftArm, leftSleeve); root.add(leftArmPivot);
+
+    const rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.74, 1.98, 0);
+    const rightArm = new THREE.Mesh(armGeo, skinMat); rightArm.position.y = -0.46; rightArm.castShadow = true;
+    const rightSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.46), shirtMat); rightSleeve.position.y = -0.16;
+    rightArmPivot.add(rightArm, rightSleeve); root.add(rightArmPivot);
+
+    // Tool coil holder on right forearm
+    const coilMat = new THREE.MeshStandardMaterial({ color: "#38BDF8", emissive: "#0284C7", emissiveIntensity: 0.7 });
+    const coilRing = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.045, 8, 18), coilMat);
+    coilRing.rotation.x = Math.PI / 2; coilRing.position.y = -0.6; coilRing.visible = false;
+    rightArmPivot.add(coilRing);
+
+    // Classic Roblox Head (slightly rounded cylinder + front face plane)
+    const headGroup = new THREE.Group(); headGroup.position.set(0, 2.38, 0);
+    const headBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.68, 16), skinMat);
+    headBase.castShadow = true; headGroup.add(headBase);
+    const headTop = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), skinMat);
+    headTop.position.y = 0.31; headTop.scale.y = 0.25; headGroup.add(headTop);
+    const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), faceMat);
+    facePlane.position.set(0, 0.02, 0.422); headGroup.add(facePlane);
+    root.add(headGroup);
+
+    // 3D Hats
+    if (hatId === "hat_cap") {
+      const capMat = new THREE.MeshStandardMaterial({ color: "#EF4444", roughness: 0.4 });
+      const dome = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.26, 0.82), capMat); dome.position.y = 0.42;
+      const brim = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.08, 0.42), capMat); brim.position.set(0, 0.32, 0.46);
+      headGroup.add(dome, brim);
+    } else if (hatId === "hat_tophat") {
+      const thMat = new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.3 });
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 18), thMat); brim.position.y = 0.4;
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.56, 18), thMat); cyl.position.y = 0.7;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.445, 0.1, 18), new THREE.MeshStandardMaterial({ color: "#EF4444" })); band.position.y = 0.48;
+      headGroup.add(brim, cyl, band);
+    } else if (hatId === "hat_crown") {
+      const crMat = new THREE.MeshStandardMaterial({ color: "#F5B841", metalness: 0.55, roughness: 0.25, emissive: "#78350F", emissiveIntensity: 0.3 });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.44, 0.2, 8), crMat); base.position.y = 0.45;
+      headGroup.add(base);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 4), crMat);
+        sp.position.set(Math.cos(a) * 0.34, 0.64, Math.sin(a) * 0.34);
+        headGroup.add(sp);
+      }
+    } else if (hatId === "hat_halo") {
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.06, 10, 24), new THREE.MeshStandardMaterial({ color: "#22D3EE", emissive: "#22D3EE", emissiveIntensity: 1.0 }));
+      halo.rotation.x = Math.PI / 2; halo.position.y = 0.68;
+      headGroup.add(halo);
+    } else if (hatId === "hat_headphones") {
+      const hpMat = new THREE.MeshStandardMaterial({ color: "#3B82F6", roughness: 0.3 });
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.05, 8, 20, Math.PI), hpMat); band.position.y = 0.15;
+      const earL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 14), hpMat); earL.rotation.z = Math.PI / 2; earL.position.set(-0.48, 0.04, 0);
+      const earR = earL.clone(); earR.position.x = 0.48;
+      headGroup.add(band, earL, earR);
+    } else if (hatId === "hat_wizard") {
+      const wizMat = new THREE.MeshStandardMaterial({ color: "#4C1D95", roughness: 0.5 });
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.07, 16), wizMat); brim.position.y = 0.38;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.85, 16), wizMat); cone.position.y = 0.82;
+      headGroup.add(brim, cone);
+    } else if (hatId === "hat_viking") {
+      const vMat = new THREE.MeshStandardMaterial({ color: "#64748B", metalness: 0.5, roughness: 0.4 });
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), vMat); helm.position.y = 0.16;
+      const hMat = new THREE.MeshStandardMaterial({ color: "#F8FAFC" });
+      const hL = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 8), hMat); hL.rotation.z = 0.7; hL.position.set(-0.5, 0.44, 0);
+      const hR = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 8), hMat); hR.rotation.z = -0.7; hR.position.set(0.5, 0.44, 0);
+      headGroup.add(helm, hL, hR);
+    }
+
+    // 3D Back Accessories
+    if (accId === "acc_pack") {
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.78, 0.34), new THREE.MeshStandardMaterial({ color: "#10B981", roughness: 0.4 }));
+      pack.position.set(0, 0, -0.4); torsoGroup.add(pack);
+    } else if (accId === "acc_cape") {
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.08), new THREE.MeshStandardMaterial({ color: "#EC4899", emissive: "#831843", emissiveIntensity: 0.35 }));
+      cape.position.set(0, -0.15, -0.34); cape.rotation.x = 0.16; torsoGroup.add(cape);
+    } else if (accId === "acc_katana") {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.5, 0.06), new THREE.MeshStandardMaterial({ color: "#E2E8F0", metalness: 0.7 }));
+      blade.position.set(0.05, 0.15, -0.34); blade.rotation.z = -0.65; torsoGroup.add(blade);
+    } else if (accId === "acc_jetpack") {
+      const jpMat = new THREE.MeshStandardMaterial({ color: "#94A3B8", metalness: 0.6 });
+      const tL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.75, 12), jpMat); tL.position.set(-0.22, 0, -0.4);
+      const tR = tL.clone(); tR.position.x = 0.22;
+      const flameMat = new THREE.MeshBasicMaterial({ color: "#F97316" });
+      const fL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), flameMat); fL.rotation.x = Math.PI; fL.position.set(-0.22, -0.5, -0.4);
+      const fR = fL.clone(); fR.position.x = 0.22;
+      torsoGroup.add(tL, tR, fL, fR);
+    } else if (accId === "acc_wings") {
+      const wMat = new THREE.MeshStandardMaterial({ color: "#F8FAFC", emissive: "#38BDF8", emissiveIntensity: 0.3 });
+      const wL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.08), wMat); wL.position.set(-0.72, 0.12, -0.34); wL.rotation.y = 0.35; wL.rotation.z = 0.2;
+      const wR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.08), wMat); wR.position.set(0.72, 0.12, -0.34); wR.rotation.y = -0.35; wR.rotation.z = -0.2;
+      torsoGroup.add(wL, wR);
+    }
+
+    let nameSprite = null;
+    if (username) {
+      nameSprite = createNameTagSprite(username, isOwner);
+      root.add(nameSprite);
+    }
+
+    return {
+      root, torsoGroup, headGroup, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot,
+      coilRing, coilMat, walkPhase: 0
+    };
+  }
+
+  function animateAvatar(rig, speedNorm, grounded, dt, time) {
+    if (!rig) return;
+    if (!grounded) {
+      // Classic Roblox jump pose: arms raised!
+      rig.leftArmPivot.rotation.x += (-2.65 - rig.leftArmPivot.rotation.x) * Math.min(1, dt * 12);
+      rig.rightArmPivot.rotation.x += (-2.65 - rig.rightArmPivot.rotation.x) * Math.min(1, dt * 12);
+      rig.leftLegPivot.rotation.x += (0.28 - rig.leftLegPivot.rotation.x) * Math.min(1, dt * 10);
+      rig.rightLegPivot.rotation.x += (-0.28 - rig.rightLegPivot.rotation.x) * Math.min(1, dt * 10);
+    } else if (speedNorm > 0.08) {
+      rig.walkPhase += dt * (7.5 + speedNorm * 6.5);
+      const swing = Math.sin(rig.walkPhase) * Math.min(0.95, 0.45 + speedNorm * 0.55);
+      rig.leftLegPivot.rotation.x = swing;
+      rig.rightLegPivot.rotation.x = -swing;
+      rig.leftArmPivot.rotation.x = -swing * 0.85;
+      rig.rightArmPivot.rotation.x = swing * 0.85;
+      rig.torsoGroup.position.y = 1.52 + Math.abs(Math.sin(rig.walkPhase)) * 0.05;
+    } else {
+      const breath = Math.sin(time * 2.4) * 0.04;
+      rig.leftLegPivot.rotation.x *= 0.82;
+      rig.rightLegPivot.rotation.x *= 0.82;
+      rig.leftArmPivot.rotation.x += (breath - rig.leftArmPivot.rotation.x) * 0.15;
+      rig.rightArmPivot.rotation.x += (-breath - rig.rightArmPivot.rotation.x) * 0.15;
+      rig.torsoGroup.position.y = 1.52 + breath * 0.35;
+    }
+  }
+
+  /* ==================== SHOP 3D AVATAR PREVIEWER ==================== */
+  const ShopPreview3D = {
+    renderer: null, scene: null, camera: null, rig: null, raf: null,
+    yaw: 0.4, dragging: false, lastX: 0, container: null,
+    mount(containerEl, user) {
+      this.unmount();
+      if (!window.THREE || !containerEl) return;
+      this.container = containerEl;
+      const w = containerEl.clientWidth || 320, h = containerEl.clientHeight || 230;
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(w, h);
+      containerEl.innerHTML = '<div class="preview-hint">👆 Touch &amp; drag to spin 3D Avatar</div>';
+      containerEl.prepend(this.renderer.domElement);
+
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 40);
+      this.camera.position.set(0, 2.0, 5.2);
+      this.camera.lookAt(0, 1.5, 0);
+
+      this.scene.add(new THREE.HemisphereLight("#E0F2FE", "#1E293B", 1.1));
+      const key = new THREE.DirectionalLight("#FFFFFF", 1.2); key.position.set(3, 6, 4);
+      this.scene.add(key);
+
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.35, 1.55, 0.24, 28),
+        new THREE.MeshStandardMaterial({ color: "#1F2937", metalness: 0.4, roughness: 0.35 })
+      );
+      pedestal.position.y = -0.12;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.38, 0.04, 8, 36),
+        new THREE.MeshBasicMaterial({ color: "#00B06F" })
+      );
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.01;
+      this.scene.add(pedestal, ring);
+
+      this.refreshAvatar(user);
+
+      const el = this.renderer.domElement;
+      el.addEventListener("pointerdown", e => { this.dragging = true; this.lastX = e.clientX; });
+      el.addEventListener("pointermove", e => {
+        if (!this.dragging) return;
+        this.yaw += (e.clientX - this.lastX) * 0.014;
+        this.lastX = e.clientX;
+      });
+      window.addEventListener("pointerup", () => { this.dragging = false; });
+
+      let lastT = performance.now();
+      const loop = (now) => {
+        this.raf = requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+        if (!this.dragging) this.yaw += dt * 0.45;
+        if (this.rig) {
+          this.rig.root.rotation.y = this.yaw;
+          animateAvatar(this.rig, 0, true, dt, now / 1000);
+        }
+        this.renderer.render(this.scene, this.camera);
+      };
+      this.raf = requestAnimationFrame(loop);
+    },
+    refreshAvatar(user) {
+      if (!this.scene || !user) return;
+      if (this.rig) this.scene.remove(this.rig.root);
+      this.rig = buildRobloxAvatar(user.equipped, user.username, user.isOwner);
+      this.scene.add(this.rig.root);
+    },
+    unmount() {
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = null;
+      if (this.renderer) { this.renderer.dispose(); this.renderer = null; }
+      this.scene = null; this.rig = null;
+    }
+  };
+
+  /* ==================== CREATE STUDIO LIVE 3D PREVIEWER ==================== */
+  const StudioPreview3D = {
+    renderer: null, scene: null, camera: null, worldGroup: null, raf: null, angle: 0.4,
+    mount(containerEl, cfg) {
+      this.unmount();
+      if (!window.THREE || !containerEl) return;
+      const w = containerEl.clientWidth || 320, h = containerEl.clientHeight || 200;
+      this.renderer = new THREE.WebGLRenderer({ antialias: true });
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(w, h);
+      containerEl.innerHTML = '<div class="preview-hint">Live 3D World Preview</div>';
+      containerEl.prepend(this.renderer.domElement);
+
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 160);
+      this.scene.add(new THREE.HemisphereLight("#FFFFFF", "#1E293B", 1.0));
+      const sun = new THREE.DirectionalLight("#FFFFFF", 1.1); sun.position.set(10, 18, 8);
+      this.scene.add(sun);
+
+      this.worldGroup = new THREE.Group();
+      this.scene.add(this.worldGroup);
+      this.updateConfig(cfg);
+
+      let lastT = performance.now();
+      const loop = (now) => {
+        this.raf = requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+        this.angle += dt * 0.35;
+        this.camera.position.set(Math.cos(this.angle) * 20, 11, Math.sin(this.angle) * 20);
+        this.camera.lookAt(0, 2, 0);
+        this.renderer.render(this.scene, this.camera);
+      };
+      this.raf = requestAnimationFrame(loop);
+    },
+    updateConfig(cfg) {
+      if (!this.scene || !this.worldGroup) return;
+      this.scene.background = new THREE.Color(cfg.skyColor || "#38BDF8");
+      while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
+
+      const groundMat = new THREE.MeshStandardMaterial({ map: TextureCache.getStudTexture(cfg.groundColor || "#22C55E") });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20), groundMat);
+      base.position.y = -0.5;
+      this.worldGroup.add(base);
+
+      const accMat = new THREE.MeshStandardMaterial({
+        color: cfg.accentColor || "#FACC15", emissive: cfg.accentColor || "#FACC15", emissiveIntensity: 0.45
+      });
+      const count = Math.min(20, Math.max(6, Number(cfg.obstacleCount) || 12));
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const r = 3.5 + (i % 3) * 2.2;
+        const h = cfg.template === "obby" ? 0.8 + i * 0.38 : 1.2 + (i % 4) * 0.9;
+        const block = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 2.2), i % 2 === 0 ? accMat : groundMat);
+        block.position.set(Math.cos(a) * r, h, Math.sin(a) * r);
+        this.worldGroup.add(block);
+      }
+      if (cfg.hazards) {
+        const lava = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 8), new THREE.MeshBasicMaterial({ color: "#EF4444" }));
+        lava.position.y = 0.08;
+        this.worldGroup.add(lava);
+      }
+    },
+    unmount() {
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = null;
+      if (this.renderer) { this.renderer.dispose(); this.renderer = null; }
+    }
+  };
+
+  /* ==================== FULL 3D GAME WORLD ENGINE ==================== */
+  const GameEngine = {
+    active: false,
+    game: null,
+    server: null,
+    renderer: null, scene: null, camera: null, raf: null,
+    playerRig: null, petMesh: null,
+    pos: { x: 0, y: 2, z: 0 },
+    vel: { x: 0, y: 0, z: 0 },
+    spawnPos: { x: 0, y: 2, z: 0 },
+    yaw: 0, camYaw: 0, camPitch: 0.36, camDist: 10.5,
+    grounded: false,
+    score: 0, robuxEarned: 0,
+    activeTool: null, dashCooldown: 0,
+    sprinting: false, shiftLock: false,
+    stick: { x: 0, y: 0, pointerId: null, originX: 0, originY: 0 },
+    camPointer: { id: null, lastX: 0, lastY: 0 },
+    pinchDist: null,
+    platforms: [], movingPlats: [], coins: [], hazards: [], bouncePads: [], pianoTiles: [],
+    dynamicDrops: [], trailDots: [],
+    floodMesh: null, floodBaseY: -4,
+    remoteAvatars: {},
+    lastBroadcast: 0,
+    goalMesh: null,
+
+    start(game, server) {
+      this.stop();
+      if (!window.THREE) {
+        showToast("3D engine is still loading, please retry in a second.");
+        document.getElementById("game-viewport").classList.add("hidden");
+        return;
+      }
+      this.active = true;
+      this.game = game;
+      this.server = server;
+      this.score = 0; this.robuxEarned = 0;
+      this.activeTool = null; this.dashCooldown = 0;
+      this.sprinting = false;
+      this.shiftLock = !!Store.settings.shiftLock;
+      this.platforms = []; this.movingPlats = []; this.coins = []; this.hazards = [];
+      this.bouncePads = []; this.pianoTiles = []; this.dynamicDrops = []; this.trailDots = [];
+      this.remoteAvatars = {};
+
+      const canvas = document.getElementById("game-canvas");
+      const w = window.innerWidth, h = window.innerHeight;
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: Store.settings.graphics !== "low" });
+      const pr = Store.settings.graphics === "low" ? 1 : Math.min(window.devicePixelRatio || 1, Store.settings.graphics === "high" ? 2 : 1.5);
+      this.renderer.setPixelRatio(pr);
+      this.renderer.setSize(w, h);
+      this.renderer.shadowMap.enabled = Store.settings.graphics !== "low";
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      this.scene = new THREE.Scene();
+      const cfg = game.world || DEFAULT_GAMES[0].world;
+      this.scene.background = new THREE.Color(cfg.skyColor || "#38BDF8");
+      this.scene.fog = new THREE.FogExp2(cfg.skyColor || "#38BDF8", cfg.timeOfDay === "night" || cfg.timeOfDay === "neon" ? 0.014 : 0.008);
+
+      this.camera = new THREE.PerspectiveCamera(62, w / h, 0.2, 220);
+
+      // Lighting
+      const hemi = new THREE.HemisphereLight("#FFFFFF", "#1F2937", cfg.timeOfDay === "night" ? 0.65 : 1.05);
+      this.scene.add(hemi);
+      const sun = new THREE.DirectionalLight("#FFFBEB", cfg.timeOfDay === "night" ? 0.85 : 1.25);
+      sun.position.set(24, 42, 18);
+      if (this.renderer.shadowMap.enabled) {
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(1024, 1024);
+        sun.shadow.camera.near = 5; sun.shadow.camera.far = 110;
+        sun.shadow.camera.left = -36; sun.shadow.camera.right = 36;
+        sun.shadow.camera.top = 36; sun.shadow.camera.bottom = -36;
+      }
+      this.scene.add(sun);
+
+      this.buildWorld(cfg);
+
+      const user = Store.getUser();
+      this.playerRig = buildRobloxAvatar(user.equipped, user.username, user.isOwner);
+      this.scene.add(this.playerRig.root);
+
+      if (cfg.hasPet) {
+        const petGeo = new THREE.BoxGeometry(0.9, 0.8, 0.9);
+        const petMat = new THREE.MeshStandardMaterial({ color: "#F472B6", roughness: 0.35 });
+        this.petMesh = new THREE.Mesh(petGeo, petMat);
+        const ear = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.22), new THREE.MeshStandardMaterial({ color: "#FBCFE8" }));
+        ear.position.set(-0.26, 0.5, 0.1);
+        const ear2 = ear.clone(); ear2.position.x = 0.26;
+        this.petMesh.add(ear, ear2);
+        this.petMesh.castShadow = true;
+        this.scene.add(this.petMesh);
+      } else {
+        this.petMesh = null;
+      }
+
+      this.pos = { ...this.spawnPos };
+      this.vel = { x: 0, y: 0, z: 0 };
+      this.camYaw = 0; this.yaw = 0;
+
+      this.updateHUD();
+      this.bindControls();
+      Multiplayer.joinRoom(game, server);
+
+      let lastTime = performance.now();
+      const loop = (now) => {
+        if (!this.active) return;
+        this.raf = requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        this.step(dt, now / 1000);
+        this.renderer.render(this.scene, this.camera);
+      };
+      this.raf = requestAnimationFrame(loop);
+    },
+
+    addBoxPlatform(x, y, z, w, h, d, colorHex, glow = false, isCheckpoint = false) {
+      const tex = TextureCache.getStudTexture(colorHex, glow);
+      const texClone = tex.clone();
+      texClone.needsUpdate = true;
+      texClone.repeat.set(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(d / 2)));
+      const mat = new THREE.MeshStandardMaterial({
+        map: texClone,
+        roughness: glow ? 0.25 : 0.65,
+        emissive: glow ? colorHex : "#000000",
+        emissiveIntensity: glow ? 0.38 : 0
+      });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.receiveShadow = true; mesh.castShadow = true;
+      this.scene.add(mesh);
+      const p = { mesh, x, y, z, w, h, d, isCheckpoint, dx: 0, dy: 0, dz: 0 };
+      this.platforms.push(p);
+      return p;
+    },
+
+    addCoin(x, y, z, color = "#FACC15", value = 10) {
+      const geo = new THREE.CylinderGeometry(0.5, 0.5, 0.18, 14);
+      const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, metalness: 0.5, roughness: 0.25 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = Math.PI / 2;
+      mesh.position.set(x, y, z);
+      this.scene.add(mesh);
+      this.coins.push({ mesh, x, y, z, value, collected: false, respawnAt: 0 });
+    },
+
+    addBouncePad(x, y, z, color = "#22D3EE") {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.3, 0.28, 16),
+        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.65 })
+      );
+      mesh.position.set(x, y, z);
+      this.scene.add(mesh);
+      this.bouncePads.push({ mesh, x, y, z });
+    },
+
+    buildWorld(cfg) {
+      const gCol = cfg.groundColor || "#22C55E";
+      const aCol = cfg.accentColor || "#FACC15";
+      const count = Math.min(28, Math.max(8, Number(cfg.obstacleCount) || 16));
+      this.spawnPos = { x: 0, y: 2.0, z: 0 };
+      this.floodMesh = null; this.goalMesh = null;
+
+      // Spawn Baseplate
+      this.addBoxPlatform(0, -0.5, 0, 14, 1, 14, gCol, false, true);
+      const spawnPad = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.14, 3.2),
+        new THREE.MeshStandardMaterial({ color: "#FFFFFF", emissive: "#00B06F", emissiveIntensity: 0.4 })
+      );
+      spawnPad.position.set(0, 0.07, 0);
+      this.scene.add(spawnPad);
+
+      if (cfg.template === "obby" || cfg.template === "flood") {
+        // Ascending Obstacle Tower / Course
+        let px = 0, py = 0.8, pz = -9;
+        for (let i = 0; i < count; i++) {
+          const isCp = i > 0 && i % 5 === 0;
+          const platColor = isCp ? "#00B06F" : (i % 2 === 0 ? aCol : "#3B82F6");
+          const w = isCp ? 5.5 : 3.6, d = isCp ? 5.5 : 3.6;
+          const plat = this.addBoxPlatform(px, py, pz, w, 0.7, d, platColor, isCp, isCp);
+          if (cfg.movingPlatforms && !isCp && i % 3 === 1) {
+            this.movingPlats.push({ plat, baseX: px, baseY: py, baseZ: pz, ampX: 3.4, ampY: 0, ampZ: 0, speed: 1.4 + (i % 3) * 0.3, phase: i });
+          }
+          if (cfg.collectibles) this.addCoin(px, py + 1.3, pz, "#FACC15", 10);
+          if (cfg.hazards && i % 4 === 2) {
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.35, 0.35), new THREE.MeshStandardMaterial({ color: "#EF4444", emissive: "#EF4444", emissiveIntensity: 0.7 }));
+            bar.position.set(px, py + 0.9, pz);
+            this.scene.add(bar);
+            this.hazards.push({ mesh: bar, type: "spinner", cx: px, cy: py + 0.9, cz: pz, len: 2.1, speed: 1.9 });
+          }
+          if (i % 6 === 3) this.addBouncePad(px, py + 0.42, pz);
+          const dir = (i % 4 < 2) ? 1 : -1;
+          px += dir * (i % 2 === 0 ? 3.2 : -1.5);
+          py += cfg.template === "flood" ? 1.15 : 0.9;
+          pz -= 5.4;
+        }
+        // Goal Victory Platform
+        this.addBoxPlatform(px, py + 0.4, pz - 2, 8, 1, 8, "#F5B841", true, true);
+        const crown = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), new THREE.MeshStandardMaterial({ color: "#FACC15", emissive: "#F59E0B", emissiveIntensity: 0.7 }));
+        crown.position.set(px, py + 2.3, pz - 2);
+        this.scene.add(crown);
+        this.goalMesh = crown;
+
+        if (cfg.template === "flood") {
+          this.floodBaseY = -4.5;
+          this.floodMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(180, 180),
+            new THREE.MeshBasicMaterial({ color: "#22D3EE", transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+          );
+          this.floodMesh.rotation.x = -Math.PI / 2;
+          this.floodMesh.position.y = this.floodBaseY;
+          this.scene.add(this.floodMesh);
+        }
+      } else {
+        // Open Island / Arena / Town / Simulator / Cafe / Disaster
+        this.addBoxPlatform(0, -0.5, 0, 56, 1, 56, gCol, false, false);
+        // Surrounding decorative water plane
+        const water = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ color: "#0284C7", transparent: true, opacity: 0.7 }));
+        water.rotation.x = -Math.PI / 2; water.position.y = -1.2;
+        this.scene.add(water);
+
+        // Structured buildings, hills, trees, or bounce towers
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2;
+          const r = 10 + (i % 3) * 6.5;
+          const x = Math.cos(a) * r, z = Math.sin(a) * r;
+          const h = 1.6 + (i % 4) * 1.4;
+          this.addBoxPlatform(x, h / 2, z, 4.2, h, 4.2, i % 2 === 0 ? aCol : "#64748B", cfg.timeOfDay === "neon");
+          if (cfg.collectibles) this.addCoin(x, h + 1.1, z, "#FACC15", 10);
+          if (i % 4 === 0) this.addBouncePad(x * 0.65, 0.14, z * 0.65);
+        }
+
+        // Extra coins on ground
+        if (cfg.collectibles) {
+          for (let j = 0; j < 10; j++) {
+            const a = (j / 10) * Math.PI * 2;
+            this.addCoin(Math.cos(a) * 6.5, 1.0, Math.sin(a) * 6.5, "#34D399", 15);
+          }
+        }
+
+        // Template-specific signature landmarks
+        if (cfg.template === "disaster") {
+          // Central Safe Watchtower
+          this.addBoxPlatform(0, 3.0, -14, 6, 6, 6, "#94A3B8");
+          this.addBoxPlatform(0, 6.4, -14, 7.5, 0.8, 7.5, "#F59E0B", true);
+          this.addBouncePad(0, 0.14, -9, "#F97316");
+          this.floodBaseY = -1.1;
+          this.floodMesh = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshBasicMaterial({ color: "#0EA5E9", transparent: true, opacity: 0.52, side: THREE.DoubleSide }));
+          this.floodMesh.rotation.x = -Math.PI / 2; this.floodMesh.position.y = this.floodBaseY;
+          this.scene.add(this.floodMesh);
+        } else if (cfg.template === "cafe") {
+          // Musical Piano Floor Tiles!
+          const notes = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3];
+          const tileCols = ["#F43F5E", "#F97316", "#FACC15", "#22C55E", "#06B6D4", "#3B82F6", "#8B5CF6", "#EC4899"];
+          for (let n = 0; n < notes.length; n++) {
+            const tx = -7 + n * 2.0, tz = -8;
+            const tile = new THREE.Mesh(
+              new THREE.BoxGeometry(1.7, 0.2, 3.2),
+              new THREE.MeshStandardMaterial({ color: tileCols[n], emissive: tileCols[n], emissiveIntensity: 0.35 })
+            );
+            tile.position.set(tx, 0.1, tz);
+            this.scene.add(tile);
+            this.pianoTiles.push({ mesh: tile, x: tx, z: tz, freq: notes[n], cooldown: 0 });
+          }
+        } else if (cfg.template === "arena" || cfg.template === "bomb") {
+          // Patrolling sentinel / spinner
+          const sent = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.4, 1.6), new THREE.MeshStandardMaterial({ color: "#EF4444", emissive: "#B91C1C", emissiveIntensity: 0.5 }));
+          sent.position.set(8, 1.2, 0);
+          this.scene.add(sent);
+          this.hazards.push({ mesh: sent, type: "patrol", radius: 9, speed: 0.9 });
+        }
+      }
+    },
+
+    resetPlayer() {
+      AudioEngine.playRespawn();
+      this.pos = { ...this.spawnPos };
+      this.vel = { x: 0, y: 0, z: 0 };
+      showToast("Respawned at checkpoint!");
+    },
+
+    activateTool(tool) {
+      AudioEngine.playClick();
+      if (tool === "dash") {
+        if (this.dashCooldown > 0) { showToast("Dash recharging..."); return; }
+        this.dashCooldown = 1.8;
+        const dirX = Math.sin(this.yaw), dirZ = Math.cos(this.yaw);
+        this.vel.x += dirX * 18;
+        this.vel.z += dirZ * 18;
+        this.vel.y = Math.max(this.vel.y, 5.5);
+        AudioEngine.playJump();
+        this.updateHotbarUI();
+        return;
+      }
+      this.activeTool = this.activeTool === tool ? null : tool;
+      if (this.playerRig && this.playerRig.coilRing) {
+        this.playerRig.coilRing.visible = !!this.activeTool;
+        this.playerRig.coilMat.color.set(this.activeTool === "speed" ? "#38BDF8" : "#EF4444");
+        this.playerRig.coilMat.emissive.set(this.activeTool === "speed" ? "#0284C7" : "#DC2626");
+      }
+      this.updateHotbarUI();
+    },
+
+    updateHotbarUI() {
+      document.getElementById("slot-speed").classList.toggle("active", this.activeTool === "speed");
+      document.getElementById("slot-jump").classList.toggle("active", this.activeTool === "jump");
+      document.getElementById("slot-dash").classList.toggle("active", this.dashCooldown > 0);
+    },
+
+    jump() {
+      if (!this.grounded) return;
+      const jumpBoost = this.activeTool === "jump" ? 1.45 : 1.0;
+      this.vel.y = 12.2 * jumpBoost;
+      this.grounded = false;
+      AudioEngine.playJump();
+    },
+
+    step(dt, time) {
+      const cfg = this.game.world || {};
+      const grav = 28 * (Number(cfg.gravity) || 1.0);
+      const speedMult = (Number(cfg.speed) || 1.0) * (this.sprinting ? 1.38 : 1.0) * (this.activeTool === "speed" ? 1.55 : 1.0);
+      if (this.dashCooldown > 0) {
+        this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+        if (this.dashCooldown === 0) this.updateHotbarUI();
+      }
+
+      // Moving platforms
+      for (const m of this.movingPlats) {
+        const nx = m.baseX + Math.sin(time * m.speed + m.phase) * m.ampX;
+        m.plat.dx = nx - m.plat.x;
+        m.plat.x = nx;
+        m.plat.mesh.position.x = nx;
+      }
+
+      // Hazards (spinners, patrols, bombs/meteors)
+      for (const hz of this.hazards) {
+        if (hz.type === "spinner") {
+          hz.mesh.rotation.y += dt * hz.speed;
+          const dx = this.pos.x - hz.cx, dz = this.pos.z - hz.cz;
+          if (Math.abs(this.pos.y + 0.8 - hz.cy) < 1.1 && Math.hypot(dx, dz) < hz.len) {
+            const ang = Math.atan2(dz, dx) + hz.mesh.rotation.y;
+            if (Math.abs(Math.sin(ang)) < 0.25) this.resetPlayer();
+          }
+        } else if (hz.type === "patrol") {
+          const a = time * hz.speed;
+          hz.mesh.position.x = Math.cos(a) * hz.radius;
+          hz.mesh.position.z = Math.sin(a) * hz.radius;
+          if (Math.hypot(this.pos.x - hz.mesh.position.x, this.pos.z - hz.mesh.position.z) < 1.4 && Math.abs(this.pos.y - 0.5) < 2.2) {
+            this.resetPlayer();
+          }
+        }
+      }
+
+      // Dynamic Sky Bombs / Meteors for Disaster & Bomb templates
+      if ((cfg.template === "disaster" || cfg.template === "bomb") && Math.random() < dt * 1.4 && this.dynamicDrops.length < 7) {
+        const bx = this.pos.x + (Math.random() - 0.5) * 26;
+        const bz = this.pos.z + (Math.random() - 0.5) * 26;
+        const drop = new THREE.Mesh(
+          new THREE.SphereGeometry(0.75, 12, 12),
+          new THREE.MeshStandardMaterial({ color: cfg.template === "bomb" ? "#A855F7" : "#F97316", emissive: "#EA580C", emissiveIntensity: 0.7 })
+        );
+        drop.position.set(bx, 18, bz);
+        this.scene.add(drop);
+        this.dynamicDrops.push({ mesh: drop, vy: -9 });
+      }
+      for (let i = this.dynamicDrops.length - 1; i >= 0; i--) {
+        const d = this.dynamicDrops[i];
+        d.vy -= 14 * dt;
+        d.mesh.position.y += d.vy * dt;
+        if (Math.hypot(d.mesh.position.x - this.pos.x, d.mesh.position.z - this.pos.z) < 1.6 && Math.abs(d.mesh.position.y - (this.pos.y + 1.2)) < 1.6) {
+          this.resetPlayer();
+        }
+        if (d.mesh.position.y < 0.2) {
+          this.scene.remove(d.mesh);
+          this.dynamicDrops.splice(i, 1);
+        }
+      }
+
+      // Flood wave for Flood Escape & Natural Disaster
+      if (this.floodMesh) {
+        const wave = Math.sin(time * 0.45) * 0.5 + 0.5;
+        const maxRise = cfg.template === "flood" ? 12 : 2.3;
+        this.floodMesh.position.y = this.floodBaseY + wave * maxRise;
+        if (this.pos.y + 0.8 < this.floodMesh.position.y) {
+          this.resetPlayer();
+        }
+      }
+
+      // Movement relative to camera yaw
+      const mx = this.stick.x, my = this.stick.y;
+      const mag = Math.min(1, Math.hypot(mx, my));
+      const moveSpeed = 9.2 * speedMult;
+      if (mag > 0.08) {
+        const sinY = Math.sin(this.camYaw), cosY = Math.cos(this.camYaw);
+        const worldDirX = mx * cosY + my * sinY;
+        const worldDirZ = -mx * sinY + my * cosY;
+        this.vel.x += (worldDirX * moveSpeed - this.vel.x) * Math.min(1, dt * 12);
+        this.vel.z += (worldDirZ * moveSpeed - this.vel.z) * Math.min(1, dt * 12);
+        if (!this.shiftLock) {
+          const targetYaw = Math.atan2(worldDirX, worldDirZ);
+          let diff = targetYaw - this.yaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          this.yaw += diff * Math.min(1, dt * 14);
+        }
+      } else {
+        this.vel.x *= Math.pow(0.001, dt);
+        this.vel.z *= Math.pow(0.001, dt);
+      }
+      if (this.shiftLock) this.yaw = this.camYaw + Math.PI;
+
+      this.vel.y -= grav * dt;
+      this.pos.x += this.vel.x * dt;
+      this.pos.y += this.vel.y * dt;
+      this.pos.z += this.vel.z * dt;
+
+      // Platform Collision
+      this.grounded = false;
+      for (const p of this.platforms) {
+        const halfW = p.w / 2 + 0.42, halfD = p.d / 2 + 0.42;
+        if (Math.abs(this.pos.x - p.x) <= halfW && Math.abs(this.pos.z - p.z) <= halfD) {
+          const topY = p.y + p.h / 2;
+          if (this.pos.y <= topY + 0.18 && this.pos.y >= topY - 1.3 && this.vel.y <= 0.5) {
+            this.pos.y = topY;
+            this.vel.y = 0;
+            this.grounded = true;
+            this.pos.x += p.dx || 0;
+            if (p.isCheckpoint) {
+              this.spawnPos = { x: p.x, y: topY + 1.2, z: p.z };
+            }
+          }
+        }
+      }
+
+      // Bounce pads
+      for (const b of this.bouncePads) {
+        if (Math.hypot(this.pos.x - b.x, this.pos.z - b.z) < 1.3 && Math.abs(this.pos.y - b.y) < 1.1) {
+          this.vel.y = 19.5;
+          this.grounded = false;
+          AudioEngine.playJump();
+        }
+      }
+
+      // Musical Piano Tiles (Starlight Chill Café)
+      for (const t of this.pianoTiles) {
+        if (t.cooldown > 0) t.cooldown -= dt;
+        if (Math.abs(this.pos.x - t.x) < 0.9 && Math.abs(this.pos.z - t.z) < 1.65 && this.pos.y < 0.6 && t.cooldown <= 0) {
+          t.cooldown = 0.45;
+          AudioEngine.playPiano(t.freq);
+          t.mesh.position.y = 0.03;
+          setTimeout(() => { if (t.mesh) t.mesh.position.y = 0.1; }, 160);
+        }
+      }
+
+      // Collectibles
+      for (const c of this.coins) {
+        if (c.collected) {
+          if (time > c.respawnAt) { c.collected = false; c.mesh.visible = true; }
+          continue;
+        }
+        c.mesh.rotation.z += dt * 2.8;
+        if (Math.hypot(this.pos.x - c.x, this.pos.z - c.z) < 1.35 && Math.abs(this.pos.y + 1.1 - c.y) < 1.45) {
+          c.collected = true;
+          c.mesh.visible = false;
+          c.respawnAt = time + 12;
+          this.score += c.value;
+          this.robuxEarned += 5;
+          const user = Store.getUser();
+          if (user) {
+            user.robux += 5;
+            user.stats.coinsCollected = (user.stats.coinsCollected || 0) + 1;
+            Store.saveAccounts();
+          }
+          AudioEngine.playCoin();
+          this.updateHUD();
+        }
+      }
+
+      // Goal Crown
+      if (this.goalMesh) {
+        this.goalMesh.rotation.y += dt * 1.8;
+        if (Math.hypot(this.pos.x - this.goalMesh.position.x, this.pos.z - this.goalMesh.position.z) < 2.2 && Math.abs(this.pos.y + 1 - this.goalMesh.position.y) < 2.4) {
+          this.score += 100;
+          this.robuxEarned += 35;
+          const user = Store.getUser();
+          if (user) { user.robux += 35; Store.saveAccounts(); }
+          AudioEngine.playUnlock();
+          showToast("🎉 Stage Complete! +35 Free Robux!");
+          this.spawnPos = { x: 0, y: 2.0, z: 0 };
+          this.pos = { ...this.spawnPos };
+          this.updateHUD();
+        }
+      }
+
+      if (this.pos.y < -12) this.resetPlayer();
+
+      // Update Player Rig & Animation
+      this.playerRig.root.position.set(this.pos.x, this.pos.y, this.pos.z);
+      this.playerRig.root.rotation.y = this.yaw;
+      const horizSpeed = Math.hypot(this.vel.x, this.vel.z) / 10;
+      animateAvatar(this.playerRig, horizSpeed, this.grounded, dt, time);
+
+      // Equipped Trail Particles
+      const user = Store.getUser();
+      const trailItem = user && SHOP_ITEMS.find(i => i.id === user.equipped.trail);
+      if (trailItem && trailItem.color && horizSpeed > 0.2 && Math.random() < dt * 18) {
+        const dot = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.28, 0.28),
+          new THREE.MeshBasicMaterial({ color: trailItem.color, transparent: true, opacity: 0.85 })
+        );
+        dot.position.set(this.pos.x + (Math.random() - 0.5) * 0.4, this.pos.y + 0.8, this.pos.z + (Math.random() - 0.5) * 0.4);
+        this.scene.add(dot);
+        this.trailDots.push({ mesh: dot, life: 0.55 });
+      }
+      for (let i = this.trailDots.length - 1; i >= 0; i--) {
+        const td = this.trailDots[i];
+        td.life -= dt;
+        td.mesh.scale.setScalar(Math.max(0.01, td.life * 1.8));
+        if (td.life <= 0) { this.scene.remove(td.mesh); this.trailDots.splice(i, 1); }
+      }
+
+      // Companion Pet
+      if (this.petMesh) {
+        const targetX = this.pos.x - Math.cos(this.yaw) * 1.6;
+        const targetZ = this.pos.z + Math.sin(this.yaw) * 1.6;
+        this.petMesh.position.x += (targetX - this.petMesh.position.x) * Math.min(1, dt * 5);
+        this.petMesh.position.z += (targetZ - this.petMesh.position.z) * Math.min(1, dt * 5);
+        this.petMesh.position.y = this.pos.y + 0.45 + Math.abs(Math.sin(time * 5.2)) * 0.35;
+        this.petMesh.rotation.y = this.yaw;
+      }
+
+      // Smooth 3rd-person Camera
+      const cx = this.pos.x + Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+      const cy = this.pos.y + 2.1 + Math.sin(this.camPitch) * this.camDist;
+      const cz = this.pos.z + Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+      this.camera.position.set(cx, Math.max(this.pos.y + 0.6, cy), cz);
+      this.camera.lookAt(this.pos.x, this.pos.y + 1.9, this.pos.z);
+
+      // Update Remote / Lobby Players
+      Multiplayer.tick(dt, time);
+      if (time - this.lastBroadcast > 0.08) {
+        this.lastBroadcast = time;
+        Multiplayer.broadcastState(this.pos, this.yaw, this.score, this.grounded, horizSpeed);
+      }
+    },
+
+    updateHUD() {
+      document.getElementById("hud-objective").textContent = "🪙 " + this.score + " | +" + this.robuxEarned + " R$";
+      const user = Store.getUser();
+      const hdrR = document.getElementById("hdr-robux");
+      if (hdrR && user) hdrR.textContent = user.robux.toLocaleString();
+      Multiplayer.renderLeaderboard();
+    },
+
+    controlsBound: false,
+    bindControls() {
+      if (this.controlsBound) return;
+      this.controlsBound = true;
+
+      const stickZone = document.getElementById("thumbstick-zone");
+      const knob = document.getElementById("stick-knob");
+      const maxR = 38;
+      const updateStick = (clientX, clientY) => {
+        let dx = clientX - this.stick.originX, dy = clientY - this.stick.originY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        this.stick.x = dx / maxR;
+        this.stick.y = dy / maxR;
+        knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      };
+      stickZone.addEventListener("pointerdown", e => {
+        e.stopPropagation();
+        this.stick.pointerId = e.pointerId;
+        const rect = stickZone.getBoundingClientRect();
+        this.stick.originX = rect.left + rect.width / 2;
+        this.stick.originY = rect.top + rect.height / 2;
+        updateStick(e.clientX, e.clientY);
+      });
+      window.addEventListener("pointermove", e => {
+        if (e.pointerId === this.stick.pointerId) updateStick(e.clientX, e.clientY);
+        else if (e.pointerId === this.camPointer.id) {
+          const sens = 0.0065 * (Store.settings.sensitivity || 1.0);
+          this.camYaw -= (e.clientX - this.camPointer.lastX) * sens;
+          this.camPitch = Math.max(0.05, Math.min(1.15, this.camPitch + (e.clientY - this.camPointer.lastY) * sens));
+          this.camPointer.lastX = e.clientX;
+          this.camPointer.lastY = e.clientY;
+        }
+      });
+      const endPointer = e => {
+        if (e.pointerId === this.stick.pointerId) {
+          this.stick.pointerId = null; this.stick.x = 0; this.stick.y = 0;
+          knob.style.transform = "translate(-50%, -50%)";
+        }
+        if (e.pointerId === this.camPointer.id) this.camPointer.id = null;
+      };
+      window.addEventListener("pointerup", endPointer);
+      window.addEventListener("pointercancel", endPointer);
+
+      const canvas = document.getElementById("game-canvas");
+      canvas.addEventListener("pointerdown", e => {
+        if (this.camPointer.id === null) {
+          this.camPointer.id = e.pointerId;
+          this.camPointer.lastX = e.clientX;
+          this.camPointer.lastY = e.clientY;
+        }
+      });
+      // Two-finger pinch zoom
+      canvas.addEventListener("touchmove", e => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (this.pinchDist !== null) {
+            this.camDist = Math.max(5, Math.min(20, this.camDist - (d - this.pinchDist) * 0.03));
+          }
+          this.pinchDist = d;
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchend", () => { this.pinchDist = null; }, { passive: true });
+
+      document.getElementById("btn-jump").addEventListener("pointerdown", e => { e.stopPropagation(); this.jump(); });
+      document.getElementById("btn-sprint").addEventListener("click", () => {
+        this.sprinting = !this.sprinting;
+        document.getElementById("btn-sprint").classList.toggle("active", this.sprinting);
+        AudioEngine.playClick();
+      });
+      document.getElementById("btn-shiftlock").addEventListener("click", () => {
+        this.shiftLock = !this.shiftLock;
+        Store.settings.shiftLock = this.shiftLock; Store.saveSettings();
+        document.getElementById("btn-shiftlock").classList.toggle("active", this.shiftLock);
+        AudioEngine.playClick();
+      });
+      document.getElementById("btn-zoom-in").addEventListener("click", () => { this.camDist = Math.max(5, this.camDist - 2); AudioEngine.playClick(); });
+      document.getElementById("btn-zoom-out").addEventListener("click", () => { this.camDist = Math.min(20, this.camDist + 2); AudioEngine.playClick(); });
+
+      document.querySelectorAll(".hotbar-slot").forEach(slot => {
+        slot.addEventListener("click", () => this.activateTool(slot.dataset.tool));
+      });
+    },
+
+    stop() {
+      this.active = false;
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = null;
+      Multiplayer.leaveRoom();
+      if (this.renderer) { this.renderer.dispose(); this.renderer = null; }
+      this.scene = null;
+    }
+  };
+
+  /* ==================== MULTIPLAYER & LOBBY FALLBACK ==================== */
+  const Multiplayer = {
+    socket: null,
+    online: false,
+    roomId: "",
+    peers: [],
+    onlineUsers: {},
+    chatHistory: [],
+    pendingAiCallbacks: {},
+
+    connectSocket(url) {
+      if (this.socket) { try { this.socket.disconnect(); } catch (e) {} this.socket = null; }
+      this.online = false;
+      this.onlineUsers = {};
+      this.updateNetChip();
+      if (!url || !window.io) return;
+      try {
+        this.socket = window.io(url, { transports: ["websocket", "polling"], reconnectionAttempts: 5, timeout: 5000 });
+        this.socket.on("connect", () => {
+          this.online = true;
+          this.updateNetChip();
+          const u = Store.getUser();
+          if (u) {
+            this.socket.emit("register_user", { username: u.username, equipped: u.equipped, isOwner: u.isOwner });
+            this.socket.emit("request_servers");
+            this.socket.emit("request_online_users");
+          }
+          if (GameEngine.active && this.roomId && u) {
+            this.socket.emit("join_room", {
+              roomId: this.roomId, gameId: GameEngine.game.id,
+              serverName: GameEngine.server ? GameEngine.server.name : "Server #1",
+              username: u.username, equipped: u.equipped, isOwner: u.isOwner
+            });
+          }
+          showToast("🟢 Connected to Online Server!");
+          if (!GameEngine.active) navigateTo(currentView);
+        });
+        this.socket.on("disconnect", () => {
+          this.online = false;
+          this.onlineUsers = {};
+          this.updateNetChip();
+        });
+        this.socket.on("connect_error", () => {
+          this.online = false;
+          this.updateNetChip();
+        });
+        this.socket.on("online_users", list => {
+          if (!Array.isArray(list)) return;
+          const map = {};
+          list.forEach(item => {
+            if (item && item.username && !Store.isBanned(item.username)) {
+              map[item.username.toLowerCase()] = item;
+            }
+          });
+          this.onlineUsers = map;
+          if (!GameEngine.active && (currentView === "home" || currentView === "friends")) {
+            navigateTo(currentView);
+          }
+        });
+        this.socket.on("servers_list", list => {
+          if (!Array.isArray(list)) return;
+          Store.servers = list;
+          if (!GameEngine.active && currentView === "servers") navigateTo("servers");
+        });
+        this.socket.on("room_players", list => {
+          if (!Array.isArray(list) || !GameEngine.active) return;
+          const me = Store.getUser()?.username?.toLowerCase();
+          const activeNames = new Set();
+          list.filter(p => p.username && p.username.toLowerCase() !== me && !Store.isBanned(p.username)).forEach(p => {
+            activeNames.add(p.username.toLowerCase());
+            this.upsertPeer(p);
+          });
+          for (let i = this.peers.length - 1; i >= 0; i--) {
+            if (!activeNames.has(this.peers[i].username.toLowerCase())) {
+              if (GameEngine.scene && this.peers[i].rig) GameEngine.scene.remove(this.peers[i].rig.root);
+              this.peers.splice(i, 1);
+            }
+          }
+          this.renderLeaderboard();
+        });
+        this.socket.on("player_joined", p => {
+          const me = Store.getUser()?.username?.toLowerCase();
+          if (!GameEngine.active || !p || !p.username || p.username.toLowerCase() === me || Store.isBanned(p.username)) return;
+          this.upsertPeer(p);
+          this.pushChat("System", `${p.username} joined the server.`, true);
+          this.renderLeaderboard();
+        });
+        this.socket.on("player_left", data => {
+          if (!data || !data.username) return;
+          const idx = this.peers.findIndex(p => p.username.toLowerCase() === data.username.toLowerCase());
+          if (idx >= 0) {
+            if (GameEngine.scene && this.peers[idx].rig) GameEngine.scene.remove(this.peers[idx].rig.root);
+            this.peers.splice(idx, 1);
+            this.pushChat("System", `${data.username} left the server.`, true);
+            this.renderLeaderboard();
+          }
+        });
+        this.socket.on("player_state", data => {
+          const me = Store.getUser()?.username?.toLowerCase();
+          if (!GameEngine.active || !data || !data.username || data.username.toLowerCase() === me || Store.isBanned(data.username)) return;
+          const peer = this.peers.find(p => p.username.toLowerCase() === data.username.toLowerCase());
+          if (peer) {
+            peer.tx = data.x; peer.ty = data.y; peer.tz = data.z;
+            peer.tyaw = data.yaw || 0; peer.score = data.score || 0;
+            peer.grounded = data.grounded !== false;
+            peer.remoteSpeed = data.speed || 0;
+          } else {
+            this.upsertPeer(data);
+          }
+        });
+        this.socket.on("chat_message", msg => {
+          if (msg && msg.username && !Store.isBanned(msg.username)) {
+            this.pushChat(msg.username, msg.text, msg.isOwner);
+          }
+        });
+        this.socket.on("publish_game", newGame => {
+          if (newGame && newGame.id && !Store.customGames.some(g => g.id === newGame.id)) {
+            Store.customGames.unshift(newGame);
+            Store.saveCatalogState();
+            Store.initServers();
+          }
+        });
+        this.socket.on("owner_grant", data => {
+          const u = Store.getUser();
+          if (u && data && data.to && data.to.toLowerCase() === u.username.toLowerCase() && data.amount > 0) {
+            u.robux += Number(data.amount);
+            Store.saveAccounts(); updateHeader(); AudioEngine.playUnlock();
+            showToast(`👑 Owner gifted you +${Number(data.amount).toLocaleString()} Robux!`);
+          }
+        });
+        this.socket.on("owner_ban", data => {
+          if (!data || !data.username) return;
+          if (!Store.isBanned(data.username)) { Store.bannedUsers.push(data.username); Store.saveBans(); }
+          const u = Store.getUser();
+          if (u && u.username.toLowerCase() === data.username.toLowerCase()) {
+            if (GameEngine.active) leaveGame();
+            Store.logOut();
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("auth-overlay").classList.remove("hidden");
+            showToast("Account banned by Owner.");
+          }
+        });
+        this.socket.on("owner_delete_game", data => {
+          if (!data || !data.gameId) return;
+          Store.customGames = Store.customGames.filter(g => g.id !== data.gameId);
+          if (!Store.deletedGameIds.includes(data.gameId)) Store.deletedGameIds.push(data.gameId);
+          Store.saveCatalogState(); Store.initServers();
+        });
+      } catch (e) { this.online = false; this.updateNetChip(); }
+    },
+
+    updateNetChip() {
+      const chip = document.getElementById("chip-net-status");
+      if (!chip) return;
+      const count = Object.keys(this.onlineUsers).length;
+      chip.textContent = this.online ? `🟢 Online (${count})` : "🔴 Offline (Connect)";
+    },
+
+    joinRoom(game, server) {
+      this.leaveRoom();
+      this.roomId = (server ? server.id : game.id + "-s1");
+      const srvName = server ? server.name : "Server #1";
+      this.chatHistory = [{
+        username: "System",
+        text: this.online
+          ? `Connected to ${game.title} (${srvName}).`
+          : `Solo view — connect a Socket.io server in Settings to see online players.`,
+        system: true
+      }];
+      this.renderChat();
+
+      const u = Store.getUser();
+      if (this.socket && this.online && u) {
+        this.socket.emit("join_room", {
+          roomId: this.roomId, gameId: game.id, serverName: srvName,
+          username: u.username, equipped: u.equipped, isOwner: u.isOwner
+        });
+      }
+      this.renderLeaderboard();
+    },
+
+    upsertPeer(p) {
+      if (!GameEngine.scene || !p.username || this.peers.some(x => x.username.toLowerCase() === p.username.toLowerCase())) return;
+      const rig = buildRobloxAvatar(p.equipped || {}, p.username, !!p.isOwner);
+      rig.root.position.set(p.x || 0, p.y || 0, p.z || 0);
+      GameEngine.scene.add(rig.root);
+      this.peers.push({
+        username: p.username, isOwner: !!p.isOwner, equipped: p.equipped,
+        rig, x: p.x || 0, y: p.y || 0, z: p.z || 0,
+        tx: p.x || 0, ty: p.y || 0, tz: p.z || 0,
+        yaw: 0, tyaw: 0, score: p.score || 0, grounded: p.grounded !== false,
+        remoteSpeed: 0
+      });
+    },
+
+    leaveRoom() {
+      if (this.socket && this.online && this.roomId) {
+        this.socket.emit("leave_room", { roomId: this.roomId });
+      }
+      this.peers.forEach(p => { if (GameEngine.scene && p.rig) GameEngine.scene.remove(p.rig.root); });
+      this.peers = [];
+      this.roomId = "";
+    },
+
+    broadcastState(pos, yaw, score, grounded, speedNorm) {
+      if (this.socket && this.online) {
+        const u = Store.getUser();
+        if (u) this.socket.emit("player_state", { roomId: this.roomId, username: u.username, x: pos.x, y: pos.y, z: pos.z, yaw, score, grounded, speed: speedNorm });
+      }
+    },
+
+    sendChat(raw) {
+      const u = Store.getUser();
+      if (!u) return;
+      const clean = filterSafeChat(raw);
+      if (!clean) return;
+      this.pushChat(u.username, clean, u.isOwner);
+      if (this.socket && this.online) {
+        this.socket.emit("chat_message", { roomId: this.roomId, username: u.username, text: clean, isOwner: u.isOwner });
+      }
+    },
+
+    pushChat(username, text, isOwner) {
+      this.chatHistory.push({ username, text, isOwner });
+      if (this.chatHistory.length > 30) this.chatHistory.shift();
+      this.renderChat();
+    },
+
+    renderChat() {
+      const box = document.getElementById("hud-chat-msgs");
+      if (!box) return;
+      box.innerHTML = this.chatHistory.map(m => {
+        if (m.system) return `<div class="chat-msg" style="color:#34D399;">[System] ${escapeHtml(m.text)}</div>`;
+        const tag = m.isOwner ? `<span style="color:#F5B841;font-weight:900;">[OWNER] </span>` : "";
+        return `<div class="chat-msg">${tag}<strong style="color:#93C5FD;">${escapeHtml(m.username)}:</strong> ${escapeHtml(m.text)}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    },
+
+    renderLeaderboard() {
+      const lb = document.getElementById("hud-leaderboard");
+      if (!lb) return;
+      const u = Store.getUser();
+      const rows = [];
+      if (u) rows.push({ username: u.username, isOwner: u.isOwner, score: GameEngine.score, me: true });
+      this.peers.forEach(p => rows.push({ username: p.username, isOwner: p.isOwner, score: p.score, me: false }));
+      rows.sort((a, b) => b.score - a.score);
+      lb.innerHTML = rows.slice(0, 6).map(r => {
+        const badge = r.isOwner ? `<span style="color:#F5B841;font-weight:900;">[OWNER] </span>` : "";
+        return `<div class="lb-row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${r.me ? "color:#34D399;font-weight:800;" : ""}">${badge}${escapeHtml(r.username)}</span><strong style="color:var(--gold);">${r.score}</strong></div>`;
+      }).join("");
+    },
+
+    tick(dt, time) {
+      for (const p of this.peers) {
+        const dx = p.tx - p.x, dz = p.tz - p.z;
+        p.x += dx * Math.min(1, dt * 10);
+        p.y += (p.ty - p.y) * Math.min(1, dt * 10);
+        p.z += dz * Math.min(1, dt * 10);
+        let dYaw = p.tyaw - p.yaw;
+        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        p.yaw += dYaw * Math.min(1, dt * 10);
+        p.rig.root.position.set(p.x, p.y, p.z);
+        p.rig.root.rotation.y = p.yaw;
+        const speedNorm = Math.max(p.remoteSpeed || 0, Math.min(1, Math.hypot(dx, dz) * 3));
+        animateAvatar(p.rig, speedNorm, p.grounded, dt, time);
+      }
+    }
+  };
+
+  /* ==================== AI CREATE STUDIO (FIREBASE GEMINI + OFFLINE BILINGUAL FALLBACK) ==================== */
+  window.onAndroidAiResult = function(reqId, jsonStr) {
+    const cb = Multiplayer.pendingAiCallbacks[reqId];
+    if (cb) { delete Multiplayer.pendingAiCallbacks[reqId]; cb.resolve(jsonStr); }
+  };
+  window.onAndroidAiError = function(reqId, err) {
+    const cb = Multiplayer.pendingAiCallbacks[reqId];
+    if (cb) { delete Multiplayer.pendingAiCallbacks[reqId]; cb.reject(new Error(err)); }
+  };
+
+  function callNativeGeminiStudio(prompt, currentCfg) {
+    return new Promise((resolve, reject) => {
+      if (!window.AndroidAIBridge || !window.AndroidAIBridge.generateGame) {
+        reject(new Error("NO_NATIVE_BRIDGE"));
+        return;
+      }
+      const reqId = "ai_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      Multiplayer.pendingAiCallbacks[reqId] = { resolve, reject };
+      window.AndroidAIBridge.generateGame(reqId, prompt, JSON.stringify(currentCfg || {}));
+    });
+  }
+
+  function localBilingualAiParser(prompt, prev) {
+    const p = prompt.toLowerCase();
+    const base = Object.assign({
+      title: "Sky Neon Adventure",
+      description: "A custom 3D BloxVerse world crafted in Create Studio with vibrant obstacles and coins.",
+      genre: "Obby", template: "obby",
+      skyColor: "#38BDF8", groundColor: "#22C55E", accentColor: "#FACC15",
+      gravity: 1.0, speed: 1.05, obstacleCount: 16, movingPlatforms: true, hazards: false, collectibles: true, timeOfDay: "day"
+    }, prev || {});
+
+    const isSpace = /space|moon|galaxy|astro|فضاء|قمر|مجرة|نجوم/.test(p);
+    const isLava = /lava|fire|volcano|inferno|بركان|نار|حمم|احمر|أحمر/.test(p);
+    const isNeon = /neon|cyber|futur|نيون|سايبر|مستقبل|بنفسجي/.test(p);
+    const isCafe = /cafe|chill|cozy|peace|music|مقهى|كافيه|هادي|هادئ|موسيقى/.test(p);
+    const isFlood = /flood|water|ocean|sea|فيضان|ماء|بحر|محيط/.test(p);
+    const isObby = /obby|parkour|tower|jump|باركور|برج|قفز|عقبات/.test(p);
+    const isArena = /arena|fight|battle|dungeon|ساحة|قتال|معركة|زنزانة/.test(p);
+    const isLowGrav = /low grav|moon|float|جاذبية منخفضة|خفيف|طفو/.test(p);
+    const isFast = /fast|speed|turbo|سريع|سرعة/.test(p);
+    const isMore = /more|hard|bigger|اكثر|أكثر|صعب/.test(p);
+
+    if (isSpace) {
+      base.title = "Cosmic Moon Obby"; base.skyColor = "#0F172A"; base.groundColor = "#334155";
+      base.accentColor = "#22D3EE"; base.gravity = 0.62; base.timeOfDay = "neon";
+      base.description = "Leap across low-gravity lunar platforms under a starry neon sky!";
+    } else if (isLava) {
+      base.title = "Volcano Inferno Run"; base.skyColor = "#450A0A"; base.groundColor = "#27272A";
+      base.accentColor = "#F97316"; base.hazards = true; base.timeOfDay = "sunset";
+      base.description = "Sprint over glowing volcanic stones and dodge scorching hazards!";
+    } else if (isNeon) {
+      base.title = "Cyber Neon Grid"; base.skyColor = "#111827"; base.groundColor = "#1E1B4B";
+      base.accentColor = "#A855F7"; base.timeOfDay = "neon";
+      base.description = "Dash across glowing cyber platforms in a neon futuristic skyline!";
+    } else if (isCafe) {
+      base.title = "Starlight Rooftop Lounge"; base.template = "cafe"; base.genre = "Chill & Niche";
+      base.skyColor = "#0F172A"; base.groundColor = "#1E293B"; base.accentColor = "#2DD4BF";
+      base.hazards = false; base.timeOfDay = "night";
+      base.description = "Chill with friends and step on musical starlight tiles!";
+    } else if (isFlood) {
+      base.title = "Tidal Surge Escape"; base.template = "flood"; base.genre = "Obby";
+      base.skyColor = "#0C4A6E"; base.groundColor = "#334155"; base.accentColor = "#38BDF8";
+      base.description = "Climb to high ground before the glowing tide rises!";
+    }
+
+    if (isObby) { base.template = "obby"; base.genre = "Obby"; }
+    if (isArena) { base.template = "arena"; base.genre = "Action"; }
+    if (isLowGrav) base.gravity = 0.58;
+    if (isFast) base.speed = 1.35;
+    if (isMore) { base.obstacleCount = Math.min(26, (base.obstacleCount || 14) + 5); base.movingPlatforms = true; }
+    return base;
+  }
+
+  /* ==================== UI RENDERER & ROUTER ==================== */
+  let currentView = "home";
+  let discoverSearch = "";
+  let discoverCategory = "All";
+  let shopCategory = "outfit";
+  let studioConfig = {
+    title: "Neon Sky Parkour",
+    description: "Jump across glowing platforms and collect floating coins!",
+    genre: "Obby", template: "obby",
+    skyColor: "#1E293B", groundColor: "#334155", accentColor: "#00B06F",
+    gravity: 1.0, speed: 1.05, obstacleCount: 15, movingPlatforms: true, hazards: false, collectibles: true, timeOfDay: "neon"
+  };
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function updateHeader() {
+    const u = Store.getUser();
+    if (!u) return;
+    document.getElementById("hdr-username").textContent = u.username;
+    document.getElementById("hdr-robux").textContent = u.robux.toLocaleString();
+    document.getElementById("hdr-owner-badge").classList.toggle("hidden", !u.isOwner);
+    document.getElementById("chip-owner-panel").classList.toggle("hidden", !u.isOwner);
+    document.getElementById("hdr-sound-btn").textContent = AudioEngine.muted ? "🔇" : "🔊";
+  }
+
+  function navigateTo(view) {
+    AudioEngine.playClick();
+    if (currentView === "shop" && view !== "shop") ShopPreview3D.unmount();
+    if (currentView === "create" && view !== "create") StudioPreview3D.unmount();
+    currentView = view;
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".quick-chip[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+
+    const main = document.getElementById("main-content");
+    main.scrollTop = 0;
+
+    if (view === "home") renderHome(main);
+    else if (view === "discover") renderDiscover(main);
+    else if (view === "friends") renderFriends(main);
+    else if (view === "shop") renderShop(main);
+    else if (view === "quests") renderQuests(main);
+    else if (view === "servers") renderServersView(main);
+    else if (view === "create") renderCreate(main);
+    else if (view === "redeem") renderRedeem(main);
+    else if (view === "owner") renderOwnerPanel(main);
+  }
+
+  function gameCardHtml(g) {
+    return `
+      <div class="game-card" data-game-id="${escapeHtml(g.id)}">
+        <div class="game-thumb" style="background:${g.thumbGrad || "linear-gradient(135deg,#00B06F,#1E293B)"};">
+          <div class="game-thumb-art">${g.icon || "🎮"}</div>
+          <span class="game-thumb-badge">${escapeHtml(g.badge || g.category)}</span>
+        </div>
+        <div class="game-info">
+          <div class="game-title">${escapeHtml(g.title)}</div>
+          <div class="game-meta">
+            <span class="like-txt">👍 ${g.likes || 92}%</span>
+            <span>👤 ${(g.activeBase || 120).toLocaleString()}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function bindGameCards(container) {
+    container.querySelectorAll(".game-card").forEach(card => {
+      card.addEventListener("click", () => {
+        AudioEngine.playClick();
+        openGameDetails(card.dataset.gameId);
+      });
+    });
+  }
+
+  function getFriendLiveStatus(name) {
+    const live = Multiplayer.onlineUsers[String(name || "").toLowerCase()];
+    if (live && live.gameId) {
+      const g = Store.getGameById(live.gameId);
+      return { status: "ingame", gameId: g.id, gameTitle: g.title, serverName: live.serverName || "Server #1", serverId: live.serverId, color: "#00B06F" };
+    }
+    if (live) {
+      return { status: "online", gameId: null, gameTitle: null, serverName: null, color: "#3B82F6" };
+    }
+    return { status: "offline", gameId: null, gameTitle: null, serverName: null, color: "#4B5563" };
+  }
+
+  function renderHome(main) {
+    const u = Store.getUser();
+    const games = Store.getAllGames();
+    const popular = games.filter(g => g.badge === "Popular").slice(0, 6);
+    const niche = games.filter(g => g.badge !== "Popular");
+    const claimedToday = u.lastDailyDay === todayKey();
+
+    main.innerHTML = `
+      <div class="hero-banner">
+        <div style="flex:1;">
+          <div style="font-size:12px;color:#34D399;font-weight:800;margin-bottom:3px;">100% FREE ROBUX • ONLINE MULTIPLAYER</div>
+          <div style="font-size:18px;font-weight:900;margin-bottom:4px;">Welcome back, ${escapeHtml(u.username)}!</div>
+          <div style="font-size:12px;color:var(--text-dim);">Earn Robux in 3D games, customize your Avatar, or connect online with friends.</div>
+        </div>
+        <button id="home-daily-btn" class="btn-primary btn-sm" style="flex-shrink:0;">
+          ${claimedToday ? "✓ Daily Claimed" : "🎁 Claim Daily"}
+        </button>
+      </div>
+
+      ${!Multiplayer.online ? `
+        <div class="panel-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(59,130,246,0.4);">
+          <div>
+            <div style="font-size:13px;font-weight:800;">🌐 Connect Online Multiplayer Server</div>
+            <div style="font-size:11px;color:var(--text-dim);">Enter your Socket.io room server URL to play live with real players (zero bots).</div>
+          </div>
+          <button id="home-connect-btn" class="btn-primary btn-sm" style="flex-shrink:0;">Connect</button>
+        </div>` : ""}
+
+      <div class="section-head">
+        <h2>Friends (${u.friends.length})</h2>
+        <button class="section-sub" id="home-see-friends">Add / Join ➔</button>
+      </div>
+      <div class="friends-strip">
+        ${u.friends.length ? u.friends.map(f => {
+          const st = getFriendLiveStatus(f);
+          const dotClass = st.status === "ingame" ? "dot-ingame" : (st.status === "online" ? "dot-online" : "dot-offline");
+          return `
+            <div class="friend-mini" data-join-friend="${escapeHtml(f)}">
+              <div class="avatar-dot-wrap" style="background:${st.color};">
+                ${escapeHtml(f.slice(0, 2).toUpperCase())}
+                <span class="status-dot ${dotClass}"></span>
+              </div>
+              <div style="font-size:11px;font-weight:800;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f)}</div>
+              <div style="font-size:10px;color:${st.status === "ingame" ? "#34D399" : "var(--text-dim)"};font-weight:700;">
+                ${st.status === "ingame" ? "Join ▶" : (st.status === "online" ? "Online" : "Offline")}
+              </div>
+            </div>`;
+        }).join("") : `<div class="panel-card" style="width:100%;margin-bottom:0;font-size:12px;color:var(--text-dim);">No friends added yet. Tap Add / Join to add real players!</div>`}
+      </div>
+
+      <div class="section-head">
+        <h2>Popular Experiences</h2>
+        <button class="section-sub" id="home-see-all">See All ➔</button>
+      </div>
+      <div class="game-row-scroll">${popular.map(gameCardHtml).join("")}</div>
+
+      <div class="section-head">
+        <h2>Hidden Gems &amp; Community</h2>
+        <span class="section-sub">${niche.length} Worlds</span>
+      </div>
+      <div class="game-grid">${niche.map(gameCardHtml).join("")}</div>
+    `;
+
+    document.getElementById("home-daily-btn").addEventListener("click", () => claimDailyReward());
+    const connBtn = document.getElementById("home-connect-btn");
+    if (connBtn) connBtn.addEventListener("click", openAccountModal);
+    document.getElementById("home-see-friends").addEventListener("click", () => navigateTo("friends"));
+    document.getElementById("home-see-all").addEventListener("click", () => navigateTo("discover"));
+    main.querySelectorAll("[data-join-friend]").forEach(el => {
+      el.addEventListener("click", () => joinFriendGame(el.dataset.joinFriend));
+    });
+    bindGameCards(main);
+  }
+
+  function renderDiscover(main) {
+    const cats = ["All", "Popular", "Obby", "Action", "Simulator", "Chill & Niche", "Community"];
+    const q = discoverSearch.trim().toLowerCase();
+    const list = Store.getAllGames().filter(g => {
+      const catOk = discoverCategory === "All"
+        || (discoverCategory === "Popular" && g.badge === "Popular")
+        || (discoverCategory === "Community" && g.badge === "Community")
+        || g.category === discoverCategory;
+      const qOk = !q || g.title.toLowerCase().includes(q) || g.creator.toLowerCase().includes(q) || g.description.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    main.innerHTML = `
+      <div class="search-row">
+        <input id="disc-search" class="input-box" placeholder="Search games, creators, genres..." value="${escapeHtml(discoverSearch)}" />
+      </div>
+      <div class="cat-chips">
+        ${cats.map(c => `<button class="cat-chip ${discoverCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`).join("")}
+      </div>
+      <div class="game-grid">${list.length ? list.map(gameCardHtml).join("") : `<div class="panel-card" style="grid-column:1/-1;text-align:center;">No matching games found.</div>`}</div>
+    `;
+
+    document.getElementById("disc-search").addEventListener("input", e => {
+      discoverSearch = e.target.value;
+      renderDiscover(main);
+      const inp = document.getElementById("disc-search");
+      inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+    });
+    main.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+      AudioEngine.playClick(); discoverCategory = b.dataset.cat; renderDiscover(main);
+    }));
+    bindGameCards(main);
+  }
+
+  function renderFriends(main) {
+    const u = Store.getUser();
+    const onlinePeers = Object.values(Multiplayer.onlineUsers).filter(s =>
+      s.username.toLowerCase() !== u.username.toLowerCase() &&
+      !u.friends.some(f => f.toLowerCase() === s.username.toLowerCase())
+    );
+
+    main.innerHTML = `
+      <div class="panel-card">
+        <div style="font-size:15px;font-weight:800;margin-bottom:8px;">Add Friend by Username</div>
+        <div style="display:flex;gap:8px;">
+          <input id="friend-add-input" class="input-box" placeholder="Enter player username..." maxlength="20" />
+          <button id="friend-add-btn" class="btn-primary btn-sm" style="min-width:90px;">+ Add</button>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>Your Friends (${u.friends.length})</h2></div>
+      ${u.friends.length ? u.friends.map(f => {
+        const st = getFriendLiveStatus(f);
+        const dotClass = st.status === "ingame" ? "dot-ingame" : (st.status === "online" ? "dot-online" : "dot-offline");
+        const statusText = st.status === "ingame"
+          ? `In Game: ${escapeHtml(st.gameTitle)} (${escapeHtml(st.serverName)})`
+          : (st.status === "online" ? "Online in Lobby" : "Offline");
+        return `
+          <div class="friend-card">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div class="avatar-dot-wrap" style="background:${st.color};flex-shrink:0;">
+                ${escapeHtml(f.slice(0,2).toUpperCase())}
+                <span class="status-dot ${dotClass}"></span>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:14px;">${escapeHtml(f)}</div>
+                <div style="font-size:12px;color:${st.status === "ingame" ? "#34D399" : "var(--text-dim)"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${statusText}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              ${st.status === "ingame" ? `<button class="btn-primary btn-sm" data-join-f="${escapeHtml(f)}">Join Game</button>` : ""}
+              <button class="btn-danger btn-sm" data-rem-f="${escapeHtml(f)}">✕</button>
+            </div>
+          </div>`;
+      }).join("") : `<div class="panel-card">No friends yet. Add real players by username or from the Players list inside an online server!</div>`}
+
+      <div class="section-head"><h2>Online Players Right Now (${onlinePeers.length})</h2></div>
+      ${onlinePeers.length ? onlinePeers.map(s => `
+        <div class="friend-card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar-dot-wrap" style="background:#3B82F6;">${escapeHtml(s.username.slice(0,2).toUpperCase())}</div>
+            <div>
+              <div style="font-weight:800;font-size:14px;">${escapeHtml(s.username)}</div>
+              <div style="font-size:11px;color:var(--text-dim);">${s.gameId ? "Playing " + escapeHtml(Store.getGameById(s.gameId).title) : "Online in Lobby"}</div>
+            </div>
+          </div>
+          <button class="btn-secondary btn-sm" data-quick-add="${escapeHtml(s.username)}">+ Add Friend</button>
+        </div>
+      `).join("") : `<div class="panel-card" style="font-size:12px;color:var(--text-dim);">${Multiplayer.online ? "No other players currently online." : "Connect to a Socket.io server in Settings to discover online players."}</div>`}
+    `;
+
+    document.getElementById("friend-add-btn").addEventListener("click", () => {
+      const val = document.getElementById("friend-add-input").value.trim();
+      if (addFriendByName(val)) renderFriends(main);
+    });
+    main.querySelectorAll("[data-quick-add]").forEach(b => b.addEventListener("click", () => {
+      if (addFriendByName(b.dataset.quickAdd)) renderFriends(main);
+    }));
+    main.querySelectorAll("[data-join-f]").forEach(b => b.addEventListener("click", () => joinFriendGame(b.dataset.joinF)));
+    main.querySelectorAll("[data-rem-f]").forEach(b => b.addEventListener("click", () => {
+      u.friends = u.friends.filter(x => x !== b.dataset.remF);
+      Store.saveAccounts(); AudioEngine.playClick(); renderFriends(main);
+    }));
+  }
+
+  function addFriendByName(name) {
+    const u = Store.getUser();
+    if (!u || !name || name.length < 2) { showToast("Enter a valid username."); return false; }
+    if (name.toLowerCase() === u.username.toLowerCase()) { showToast("You cannot add yourself."); return false; }
+    if (u.friends.some(f => f.toLowerCase() === name.toLowerCase())) { showToast(name + " is already your friend!"); return false; }
+    u.friends.push(name);
+    u.stats.friendsAdded = (u.stats.friendsAdded || 0) + 1;
+    Store.saveAccounts();
+    if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("friend_add", { from: u.username, to: name });
+    AudioEngine.playPurchase();
+    showToast("Added " + name + " as a friend!");
+    return true;
+  }
+
+  function joinFriendGame(friendName) {
+    const st = getFriendLiveStatus(friendName);
+    if (st.status !== "ingame") {
+      showToast(st.status === "online" ? friendName + " is in the Lobby." : friendName + " is currently Offline.");
+      return;
+    }
+    const game = Store.getGameById(st.gameId);
+    const server = Store.getServersForGame(game.id).find(s => s.id === st.serverId || s.name === st.serverName) || Store.getServersForGame(game.id)[0];
+    launchGame(game, server);
+  }
+
+  function renderShop(main) {
+    const u = Store.getUser();
+    const cats = [
+      { id: "outfit", label: "Outfits" },
+      { id: "hat", label: "Hats" },
+      { id: "face", label: "Faces" },
+      { id: "accessory", label: "Back Gear" },
+      { id: "trail", label: "Trails" }
+    ];
+    const items = SHOP_ITEMS.filter(i => i.type === shopCategory);
+
+    main.innerHTML = `
+      <div id="shop-3d-stage" class="preview-stage"></div>
+      <div class="cat-chips">
+        ${cats.map(c => `<button class="cat-chip ${shopCategory === c.id ? "active" : ""}" data-shop-cat="${c.id}">${c.label}</button>`).join("")}
+      </div>
+      <div class="shop-grid">
+        ${items.map(item => {
+          const owned = u.ownedItems.includes(item.id);
+          const equipped = u.equipped[item.type] === item.id;
+          return `
+            <div class="shop-card ${equipped ? "equipped" : ""}">
+              <div class="shop-swatch" style="background:${item.shirt || item.color || "#2D3033"};">${item.icon}</div>
+              <div style="font-size:13px;font-weight:800;">${escapeHtml(item.name)}</div>
+              <div style="font-size:12px;color:var(--gold);font-weight:700;">${item.price === 0 ? "FREE" : "R$ " + item.price}</div>
+              <button class="${equipped ? "btn-primary" : "btn-secondary"} btn-sm" data-shop-item="${item.id}">
+                ${equipped ? "✓ Equipped" : (owned ? "Equip" : "Buy R$ " + item.price)}
+              </button>
+            </div>`;
+        }).join("")}
+      </div>
+    `;
+
+    ShopPreview3D.mount(document.getElementById("shop-3d-stage"), u);
+
+    main.querySelectorAll("[data-shop-cat]").forEach(b => b.addEventListener("click", () => {
+      AudioEngine.playClick(); shopCategory = b.dataset.shopCat; renderShop(main);
+    }));
+    main.querySelectorAll("[data-shop-item]").forEach(b => b.addEventListener("click", () => {
+      const item = SHOP_ITEMS.find(i => i.id === b.dataset.shopItem);
+      if (!item) return;
+      if (u.ownedItems.includes(item.id)) {
+        u.equipped[item.type] = item.id;
+        Store.saveAccounts();
+        AudioEngine.playClick();
+        ShopPreview3D.refreshAvatar(u);
+        renderShop(main);
+      } else {
+        if (u.robux < item.price) {
+          showToast("Not enough Free Robux! Play games or complete Quests.");
+          return;
+        }
+        u.robux -= item.price;
+        u.ownedItems.push(item.id);
+        u.equipped[item.type] = item.id;
+        Store.saveAccounts();
+        updateHeader();
+        AudioEngine.playPurchase();
+        showToast("Unlocked & equipped " + item.name + "!");
+        renderShop(main);
+      }
+    }));
+  }
+
+  function claimDailyReward() {
+    const u = Store.getUser();
+    const today = todayKey();
+    if (u.lastDailyDay === today) { showToast("Already claimed today's reward! Come back tomorrow."); return; }
+    const dayIdx = u.dailyStreak % DAILY_REWARDS.length;
+    const reward = DAILY_REWARDS[dayIdx];
+    u.robux += reward;
+    u.dailyStreak += 1;
+    u.lastDailyDay = today;
+    Store.saveAccounts();
+    updateHeader();
+    AudioEngine.playUnlock();
+    showToast(`🎁 Day ${dayIdx + 1} Reward: +${reward} Free Robux!`);
+    navigateTo(currentView);
+  }
+
+  function renderQuests(main) {
+    const u = Store.getUser();
+    const claimedToday = u.lastDailyDay === todayKey();
+    main.innerHTML = `
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div style="font-size:16px;font-weight:900;">Daily Login Streak (Day ${u.dailyStreak})</div>
+            <div style="font-size:12px;color:var(--text-dim);">100% Free Robux — log in daily for bigger rewards!</div>
+          </div>
+          <button id="q-daily-btn" class="btn-primary btn-sm">${claimedToday ? "✓ Claimed" : "Claim"}</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+          ${DAILY_REWARDS.map((amt, i) => {
+            const done = (u.dailyStreak % 7) > i || (claimedToday && (u.dailyStreak % 7) === i + 1);
+            return `<div style="background:${done ? "var(--green)" : "var(--bg-elevated)"};border-radius:8px;padding:6px 2px;text-align:center;font-size:10px;font-weight:800;">D${i+1}<br>R$${amt}</div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="section-head"><h2>Free Robux Quests</h2></div>
+      ${QUESTS.map(q => {
+        const val = Math.min(q.target, u.stats[q.stat] || 0);
+        const pct = Math.round((val / q.target) * 100);
+        const claimed = u.claimedQuests.includes(q.id);
+        const ready = val >= q.target && !claimed;
+        return `
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-weight:800;font-size:14px;">${escapeHtml(q.title)}</div>
+                <div style="font-size:12px;color:var(--text-dim);">${escapeHtml(q.desc)} (${val}/${q.target})</div>
+              </div>
+              <button class="${ready ? "btn-primary" : "btn-secondary"} btn-sm" data-claim-q="${q.id}" ${ready ? "" : "disabled"}>
+                ${claimed ? "✓ Done" : (ready ? "Claim R$" + q.reward : "R$ " + q.reward)}
+              </button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("")}
+    `;
+    document.getElementById("q-daily-btn").addEventListener("click", claimDailyReward);
+    main.querySelectorAll("[data-claim-q]").forEach(b => b.addEventListener("click", () => {
+      const q = QUESTS.find(x => x.id === b.dataset.claimQ);
+      if (!q || u.claimedQuests.includes(q.id)) return;
+      u.claimedQuests.push(q.id);
+      u.robux += q.reward;
+      Store.saveAccounts(); updateHeader(); AudioEngine.playUnlock();
+      showToast(`🏆 Quest Complete! +${q.reward} Free Robux!`);
+      renderQuests(main);
+    }));
+  }
+
+  function renderServersView(main) {
+    main.innerHTML = `
+      <div class="panel-card">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px;">
+          ${Multiplayer.online ? "🟢 Connected to Online Server" : "🔴 Online Server Connection Required for Multiplayer"}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="srv-url-input" class="input-box" value="${escapeHtml(Store.serverUrl)}" placeholder="Socket.io URL (e.g. https://your-server.com)" />
+          <button id="srv-url-connect" class="btn-primary btn-sm">Connect</button>
+        </div>
+      </div>
+
+      <div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Live Server Browser</div>
+          <div style="font-size:12px;color:var(--text-dim);">Join any online room or create your own VIP / Public server</div>
+        </div>
+        <button id="srv-create-btn" class="btn-primary btn-sm">+ Create Server</button>
+      </div>
+      ${Store.servers.map(s => {
+        const g = Store.getGameById(s.gameId);
+        return `
+          <div class="friend-card">
+            <div>
+              <div style="font-weight:800;font-size:14px;">${s.vip ? "👑 " : ""}${escapeHtml(s.name)} — ${escapeHtml(g.title)}</div>
+              <div style="font-size:12px;color:var(--text-dim);">👥 ${s.players}/${s.maxPlayers} online${s.ping ? ` • 📶 ${s.ping} ms` : ""}</div>
+            </div>
+            <button class="btn-primary btn-sm" data-join-srv="${escapeHtml(s.id)}">Join</button>
+          </div>`;
+      }).join("")}
+    `;
+    document.getElementById("srv-url-connect").addEventListener("click", () => {
+      Store.serverUrl = document.getElementById("srv-url-input").value.trim();
+      Store.saveSettings();
+      Multiplayer.connectSocket(Store.serverUrl);
+      showToast("Connecting to online server...");
+    });
+    document.getElementById("srv-create-btn").addEventListener("click", () => {
+      const g = Store.getAllGames()[0];
+      const id = g.id + "-custom-" + Date.now();
+      const srv = { id, name: "VIP Server #" + (Store.servers.length + 1), gameId: g.id, players: 1, maxPlayers: 12, ping: 0, vip: true };
+      Store.servers.unshift(srv);
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("create_server", srv);
+      AudioEngine.playPurchase();
+      launchGame(g, srv);
+    });
+    main.querySelectorAll("[data-join-srv]").forEach(b => b.addEventListener("click", () => {
+      const srv = Store.servers.find(s => s.id === b.dataset.joinSrv);
+      if (srv) launchGame(Store.getGameById(srv.gameId), srv);
+    }));
+  }
+
+  function renderCreate(main) {
+    main.innerHTML = `
+      <div id="studio-3d-stage" class="preview-stage" style="height:190px;"></div>
+      <div class="panel-card">
+        <div style="font-size:14px;font-weight:900;margin-bottom:6px;">✨ AI Game Builder (English or Arabic)</div>
+        <textarea id="ai-prompt-box" class="input-box" rows="2" placeholder="Describe your game or tweak (e.g. Neon space obby with low gravity / اصنع باركور فضاء نيون)"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="ai-generate-btn" class="btn-primary" style="flex:1;min-height:44px;">✨ Generate / Tweak with AI</button>
+        </div>
+        <div id="ai-status-txt" style="font-size:11px;color:var(--text-dim);margin-top:6px;">Powered by Gemini AI Studio Bridge (with offline bilingual fallback).</div>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-size:14px;font-weight:800;margin-bottom:8px;">Manual World Controls</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="st-title" class="input-box" value="${escapeHtml(studioConfig.title)}" placeholder="Game Title" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="st-template" class="input-box">
+              <option value="obby" ${studioConfig.template==="obby"?"selected":""}>Obby Course</option>
+              <option value="arena" ${studioConfig.template==="arena"?"selected":""}>Action Arena</option>
+              <option value="simulator" ${studioConfig.template==="simulator"?"selected":""}>Simulator</option>
+              <option value="cafe" ${studioConfig.template==="cafe"?"selected":""}>Chill Café</option>
+              <option value="flood" ${studioConfig.template==="flood"?"selected":""}>Flood Escape</option>
+            </select>
+            <select id="st-grav" class="input-box">
+              <option value="0.6" ${studioConfig.gravity<0.8?"selected":""}>Moon Gravity</option>
+              <option value="1.0" ${studioConfig.gravity>=0.8&&studioConfig.gravity<=1.15?"selected":""}>Normal Gravity</option>
+              <option value="1.35" ${studioConfig.gravity>1.15?"selected":""}>Heavy Gravity</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;">
+            <label>Sky <input id="st-sky" type="color" value="${studioConfig.skyColor}" style="width:100%;height:34px;border:none;border-radius:8px;"></label>
+            <label>Ground <input id="st-ground" type="color" value="${studioConfig.groundColor}" style="width:100%;height:34px;border:none;border-radius:8px;"></label>
+            <label>Accent <input id="st-accent" type="color" value="${studioConfig.accentColor}" style="width:100%;height:34px;border:none;border-radius:8px;"></label>
+          </div>
+          <div style="display:flex;gap:12px;font-size:12px;padding-top:4px;">
+            <label><input id="st-moving" type="checkbox" ${studioConfig.movingPlatforms?"checked":""}> Moving Plats</label>
+            <label><input id="st-hazards" type="checkbox" ${studioConfig.hazards?"checked":""}> Hazards</label>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button id="st-test-btn" class="btn-secondary" style="flex:1;">▶ Test 3D</button>
+            <button id="st-publish-btn" class="btn-primary" style="flex:1;">🚀 Publish to Catalog</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    StudioPreview3D.mount(document.getElementById("studio-3d-stage"), studioConfig);
+
+    const syncManual = () => {
+      studioConfig.title = document.getElementById("st-title").value.trim() || "Custom World";
+      studioConfig.template = document.getElementById("st-template").value;
+      studioConfig.gravity = parseFloat(document.getElementById("st-grav").value);
+      studioConfig.skyColor = document.getElementById("st-sky").value;
+      studioConfig.groundColor = document.getElementById("st-ground").value;
+      studioConfig.accentColor = document.getElementById("st-accent").value;
+      studioConfig.movingPlatforms = document.getElementById("st-moving").checked;
+      studioConfig.hazards = document.getElementById("st-hazards").checked;
+      StudioPreview3D.updateConfig(studioConfig);
+    };
+    ["st-title","st-template","st-grav","st-sky","st-ground","st-accent","st-moving","st-hazards"].forEach(id => {
+      document.getElementById(id).addEventListener("change", syncManual);
+    });
+
+    document.getElementById("ai-generate-btn").addEventListener("click", async () => {
+      const prompt = document.getElementById("ai-prompt-box").value.trim();
+      if (!prompt) { showToast("Enter an English or Arabic description first!"); return; }
+      const btn = document.getElementById("ai-generate-btn");
+      const status = document.getElementById("ai-status-txt");
+      btn.disabled = true; btn.textContent = "⏳ Generating World...";
+      status.textContent = "Designing 3D layout with AI...";
+      try {
+        const jsonStr = await callNativeGeminiStudio(prompt, studioConfig);
+        const parsed = JSON.parse(jsonStr);
+        studioConfig = Object.assign({}, studioConfig, parsed);
+        status.textContent = "✅ " + (parsed.summaryNote || "World generated by Gemini AI!");
+      } catch (err) {
+        studioConfig = localBilingualAiParser(prompt, studioConfig);
+        status.textContent = "✅ Generated using instant bilingual studio engine.";
+      } finally {
+        btn.disabled = false; btn.textContent = "✨ Generate / Tweak with AI";
+        AudioEngine.playUnlock();
+        renderCreate(main);
+      }
+    });
+
+    document.getElementById("st-test-btn").addEventListener("click", () => {
+      syncManual();
+      launchGame({
+        id: "preview-" + Date.now(), title: studioConfig.title, creator: Store.getUser().username,
+        category: studioConfig.genre || "Obby", badge: "Preview", likes: 100, activeBase: 1,
+        description: studioConfig.description, world: { ...studioConfig }
+      });
+    });
+
+    document.getElementById("st-publish-btn").addEventListener("click", () => {
+      syncManual();
+      const u = Store.getUser();
+      const newGame = {
+        id: "user-" + Date.now(),
+        title: studioConfig.title,
+        creator: u.username,
+        category: studioConfig.genre || "Obby",
+        badge: "Community",
+        likes: 98,
+        activeBase: 12,
+        icon: "✨",
+        thumbGrad: `linear-gradient(135deg,${studioConfig.accentColor},${studioConfig.skyColor})`,
+        description: studioConfig.description || "Community-built 3D experience created in BloxVerse Studio.",
+        world: { ...studioConfig }
+      };
+      Store.customGames.unshift(newGame);
+      Store.saveCatalogState();
+      Store.initServers();
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("publish_game", newGame);
+      u.stats.gamesCreated = (u.stats.gamesCreated || 0) + 1;
+      Store.saveAccounts();
+      AudioEngine.playUnlock();
+      showToast("🚀 Published '" + newGame.title + "' to Catalog!");
+      navigateTo("discover");
+    });
+  }
+
+  function renderRedeem(main) {
+    main.innerHTML = `
+      <div class="panel-card">
+        <div style="font-size:18px;font-weight:900;margin-bottom:6px;">🎁 Redeem Code</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">Enter promo codes for free Robux or special platform unlocks.</div>
+        <input id="redeem-input" class="input-box" placeholder="Enter code..." autocomplete="off" />
+        <button id="redeem-btn" class="btn-primary" style="width:100%;margin-top:10px;">Redeem Code</button>
+        <div id="redeem-msg" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+      </div>
+      <div class="panel-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;">Active Community Codes:</div>
+        <div style="font-size:12px;color:var(--text-dim);">• <strong>WELCOME</strong> (+150 Free Robux)<br>• <strong>BLOX2026</strong> (+250 Free Robux)</div>
+      </div>
+    `;
+    document.getElementById("redeem-btn").addEventListener("click", () => {
+      const raw = document.getElementById("redeem-input").value.trim().toLowerCase();
+      const u = Store.getUser();
+      const msg = document.getElementById("redeem-msg");
+      if (!raw) return;
+
+      if (raw === "eissahamasa333") {
+        u.isOwner = true;
+        Store.saveAccounts();
+        updateHeader();
+        AudioEngine.playUnlock();
+        showToast("👑 OWNER RANK UNLOCKED!");
+        navigateTo("owner");
+        return;
+      }
+
+      const promos = { welcome: 150, blox2026: 250 };
+      if (promos[raw]) {
+        if (u.redeemedCodes.includes(raw)) {
+          msg.style.color = "#FCA5A5"; msg.textContent = "Code already redeemed on this account.";
+        } else {
+          u.redeemedCodes.push(raw);
+          u.robux += promos[raw];
+          Store.saveAccounts(); updateHeader(); AudioEngine.playPurchase();
+          msg.style.color = "#34D399"; msg.textContent = `Success! +${promos[raw]} Free Robux added!`;
+        }
+      } else {
+        msg.style.color = "#FCA5A5"; msg.textContent = "Invalid or expired code.";
+      }
+    });
+  }
+
+  function renderOwnerPanel(main) {
+    const u = Store.getUser();
+    if (!u.isOwner) { navigateTo("redeem"); return; }
+    const knownPlayers = Array.from(new Set([
+      ...Object.values(Store.accounts).map(a => a.username),
+      ...Object.values(Multiplayer.onlineUsers).map(o => o.username)
+    ]));
+    const allGames = Store.getAllGames();
+
+    main.innerHTML = `
+      <div class="hero-banner" style="border-color:var(--gold);background:linear-gradient(135deg,#78350F,#191B1D);">
+        <div>
+          <div class="owner-badge" style="display:inline-block;margin-bottom:4px;">👑 OWNER CONTROL PANEL</div>
+          <div style="font-size:17px;font-weight:900;">Admin Authority Active</div>
+          <div style="font-size:12px;color:#FDE68A;">Manage Robux, players, bans, and the live catalog.</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-weight:800;margin-bottom:8px;">💰 Give Yourself Robux</div>
+        <button id="own-1m-self" class="btn-primary" style="width:100%;margin-bottom:8px;">+1,000,000 Free Robux to Self</button>
+        <div style="display:flex;gap:8px;">
+          <input id="own-self-amt" class="input-box" type="number" placeholder="Custom amount..." />
+          <button id="own-self-custom" class="btn-secondary">Add</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-weight:800;margin-bottom:8px;">🎁 Give Any Player Robux</div>
+        <input id="own-target-user" class="input-box" list="known-players-dl" placeholder="Player username..." style="margin-bottom:8px;" />
+        <datalist id="known-players-dl">${knownPlayers.map(p => `<option value="${escapeHtml(p)}">`).join("")}</datalist>
+        <div style="display:flex;gap:8px;">
+          <button id="own-1m-other" class="btn-primary btn-sm" style="flex:1;">Give 1,000,000 R$</button>
+          <input id="own-other-amt" class="input-box" type="number" placeholder="Custom R$" style="flex:1;padding:8px;" />
+          <button id="own-other-custom" class="btn-secondary btn-sm">Send</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-weight:800;margin-bottom:8px;">🔨 Ban / Unban Players</div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="own-ban-input" class="input-box" list="known-players-dl" placeholder="Username to ban..." />
+          <button id="own-ban-btn" class="btn-danger">Ban</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);">
+          Banned (${Store.bannedUsers.length}):
+          ${Store.bannedUsers.map(b => `<button class="cat-chip" data-unban="${escapeHtml(b)}" style="margin:3px;">${escapeHtml(b)} (Unban ✕)</button>`).join("") || "None"}
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-weight:800;">🗑️ Delete Any Game from Catalog (${allGames.length})</div>
+          <button id="own-restore-games" class="btn-secondary btn-sm">Restore Defaults</button>
+        </div>
+        ${allGames.map(g => `
+          <div class="friend-card" style="padding:8px 10px;">
+            <span style="font-size:13px;font-weight:700;">${escapeHtml(g.title)}</span>
+            <button class="btn-danger btn-sm" data-del-game="${escapeHtml(g.id)}">Delete</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    document.getElementById("own-1m-self").addEventListener("click", () => {
+      u.robux += 1000000; Store.saveAccounts(); updateHeader(); AudioEngine.playUnlock();
+      showToast("👑 +1,000,000 Robux added!");
+    });
+    document.getElementById("own-self-custom").addEventListener("click", () => {
+      const amt = parseInt(document.getElementById("own-self-amt").value, 10);
+      if (amt > 0) { u.robux += amt; Store.saveAccounts(); updateHeader(); AudioEngine.playUnlock(); showToast(`+${amt.toLocaleString()} Robux added!`); }
+    });
+    const sendToTarget = (amt) => {
+      const t = document.getElementById("own-target-user").value.trim();
+      if (!t || !(amt > 0)) { showToast("Enter username and valid amount."); return; }
+      const existed = Store.addRobuxToUser(t, amt);
+      if (t.toLowerCase() === u.username.toLowerCase()) updateHeader();
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("owner_grant", { to: t, amount: amt });
+      AudioEngine.playUnlock();
+      showToast(existed ? `Sent ${amt.toLocaleString()} R$ to ${t}!` : `Queued ${amt.toLocaleString()} R$ gift for ${t}!`);
+    };
+    document.getElementById("own-1m-other").addEventListener("click", () => sendToTarget(1000000));
+    document.getElementById("own-other-custom").addEventListener("click", () => sendToTarget(parseInt(document.getElementById("own-other-amt").value, 10)));
+
+    document.getElementById("own-ban-btn").addEventListener("click", () => {
+      const target = document.getElementById("own-ban-input").value.trim();
+      if (!target || target.toLowerCase() === u.username.toLowerCase()) { showToast("Enter another player's username."); return; }
+      if (!Store.isBanned(target)) { Store.bannedUsers.push(target); Store.saveBans(); }
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("owner_ban", { username: target });
+      AudioEngine.playRespawn(); showToast("🔨 Banned " + target); renderOwnerPanel(main);
+    });
+    main.querySelectorAll("[data-unban]").forEach(b => b.addEventListener("click", () => {
+      Store.bannedUsers = Store.bannedUsers.filter(x => x.toLowerCase() !== b.dataset.unban.toLowerCase());
+      Store.saveBans(); showToast("Unbanned " + b.dataset.unban); renderOwnerPanel(main);
+    }));
+    main.querySelectorAll("[data-del-game]").forEach(b => b.addEventListener("click", () => {
+      const gid = b.dataset.delGame;
+      Store.customGames = Store.customGames.filter(g => g.id !== gid);
+      if (!Store.deletedGameIds.includes(gid)) Store.deletedGameIds.push(gid);
+      Store.saveCatalogState(); Store.initServers();
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("owner_delete_game", { gameId: gid });
+      AudioEngine.playClick(); showToast("Deleted game from catalog."); renderOwnerPanel(main);
+    }));
+    document.getElementById("own-restore-games").addEventListener("click", () => {
+      Store.deletedGameIds = []; Store.saveCatalogState(); Store.initServers();
+      showToast("Default catalog games restored!"); renderOwnerPanel(main);
+    });
+  }
+
+  /* ==================== GAME DETAILS & LAUNCHING ==================== */
+  let selectedGameId = null;
+  function openGameDetails(gameId) {
+    const g = Store.getGameById(gameId);
+    if (!g) return;
+    selectedGameId = g.id;
+    const u = Store.getUser();
+    document.getElementById("gd-title").textContent = g.title;
+    document.getElementById("gd-creator").textContent = g.creator;
+    document.getElementById("gd-stats").textContent = `👍 ${g.likes || 92}% Likes • 👤 ${(g.activeBase || 100).toLocaleString()} Active`;
+    const banner = document.getElementById("gd-banner");
+    banner.style.background = g.thumbGrad || "linear-gradient(135deg,#00B06F,#1D4ED8)";
+    banner.innerHTML = `<span>${g.icon || "🎮"}</span>`;
+
+    const liked = u.likedGames.includes(g.id);
+    const fav = u.favGames.includes(g.id);
+    document.getElementById("gd-like-btn").textContent = liked ? "👍 Liked" : "👍 Like";
+    document.getElementById("gd-fav-btn").textContent = fav ? "⭐ Saved" : "⭐ Fav";
+
+    document.getElementById("gd-about-body").innerHTML = `
+      <div class="panel-card" style="margin-bottom:0;">
+        <div style="font-size:13px;line-height:1.45;margin-bottom:10px;">${escapeHtml(g.description)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--text-dim);">
+          <div>Genre: <strong style="color:#fff;">${escapeHtml(g.category)}</strong></div>
+          <div>Max Players: <strong style="color:#fff;">16</strong></div>
+          <div>Controls: <strong style="color:#fff;">Touch Stick + Drag</strong></div>
+          <div>Robux: <strong style="color:var(--gold);">Earn Free R$</strong></div>
+        </div>
+      </div>`;
+
+    const srvs = Store.getServersForGame(g.id);
+    document.getElementById("gd-servers-body").innerHTML = srvs.map(s => `
+      <div class="friend-card">
+        <div>
+          <div style="font-weight:800;font-size:13px;">${s.vip ? "👑 " : ""}${escapeHtml(s.name)}</div>
+          <div style="font-size:11px;color:var(--text-dim);">👥 ${s.players}/${s.maxPlayers} • 📶 ${s.ping}ms</div>
+        </div>
+        <button class="btn-primary btn-sm" data-gd-srv="${escapeHtml(s.id)}">Join</button>
+      </div>
+    `).join("");
+
+    document.getElementById("gd-servers-body").querySelectorAll("[data-gd-srv]").forEach(b => {
+      b.addEventListener("click", () => {
+        const srv = srvs.find(x => x.id === b.dataset.gdSrv);
+        document.getElementById("game-details-modal").classList.add("hidden");
+        launchGame(g, srv);
+      });
+    });
+
+    document.getElementById("gd-tab-about").classList.add("active");
+    document.getElementById("gd-tab-servers").classList.remove("active");
+    document.getElementById("gd-about-body").classList.remove("hidden");
+    document.getElementById("gd-servers-body").classList.add("hidden");
+    document.getElementById("game-details-modal").classList.remove("hidden");
+  }
+
+  function launchGame(game, server) {
+    const u = Store.getUser();
+    if (!u || Store.isBanned(u.username)) { showToast("Account cannot join servers."); return; }
+    ShopPreview3D.unmount();
+    StudioPreview3D.unmount();
+
+    const srv = server || Store.getServersForGame(game.id)[0];
+    document.getElementById("load-title").textContent = game.title;
+    document.getElementById("load-creator").textContent = "By " + game.creator + " • " + (srv ? srv.name : "Server #1");
+    document.getElementById("load-bar").style.width = "15%";
+    document.getElementById("loading-screen").classList.remove("hidden");
+
+    setTimeout(() => { document.getElementById("load-bar").style.width = "65%"; }, 220);
+    setTimeout(() => {
+      document.getElementById("load-bar").style.width = "100%";
+      u.stats.gamesPlayed = (u.stats.gamesPlayed || 0) + 1;
+      Store.saveAccounts();
+      document.getElementById("game-viewport").classList.remove("hidden");
+      document.getElementById("loading-screen").classList.add("hidden");
+      GameEngine.start(game, srv);
+    }, 680);
+  }
+
+  function leaveGame() {
+    AudioEngine.playClick();
+    GameEngine.stop();
+    document.getElementById("ingame-menu-modal").classList.add("hidden");
+    document.getElementById("game-viewport").classList.add("hidden");
+    updateHeader();
+    navigateTo(currentView);
+  }
+
+  /* ==================== IN-GAME PAUSE MENU & ACCOUNT MODAL ==================== */
+  function openInGameMenu() {
+    AudioEngine.playClick();
+    document.getElementById("igm-game-title").textContent = GameEngine.game ? GameEngine.game.title : "Game Menu";
+    renderInGamePlayers();
+    renderInGameSettings();
+    document.getElementById("ingame-menu-modal").classList.remove("hidden");
+  }
+
+  function renderInGamePlayers() {
+    const u = Store.getUser();
+    const list = [{ username: u.username, isOwner: u.isOwner, me: true }, ...Multiplayer.peers.map(p => ({ username: p.username, isOwner: p.isOwner, me: false }))];
+    document.getElementById("igm-players-body").innerHTML = list.map(p => {
+      const isFriend = u.friends.some(f => f.toLowerCase() === p.username.toLowerCase());
+      return `
+        <div class="friend-card">
+          <div style="font-weight:800;font-size:14px;">
+            ${p.isOwner ? '<span class="owner-badge">OWNER</span> ' : ""}${escapeHtml(p.username)} ${p.me ? "(You)" : ""}
+          </div>
+          ${p.me ? "" : `<button class="${isFriend ? "btn-secondary" : "btn-primary"} btn-sm" data-igm-add="${escapeHtml(p.username)}">${isFriend ? "Friends ✓" : "+ Add Friend"}</button>`}
+        </div>`;
+    }).join("");
+    document.getElementById("igm-players-body").querySelectorAll("[data-igm-add]").forEach(b => {
+      b.addEventListener("click", () => { if (addFriendByName(b.dataset.igmAdd)) renderInGamePlayers(); });
+    });
+  }
+
+  function renderInGameSettings() {
+    document.getElementById("igm-settings-body").innerHTML = `
+      <div class="panel-card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:0;">
+        <label style="font-size:13px;">Graphics Quality
+          <select id="set-gfx" class="input-box" style="margin-top:4px;">
+            <option value="low" ${Store.settings.graphics==="low"?"selected":""}>Low (Fastest)</option>
+            <option value="medium" ${Store.settings.graphics==="medium"?"selected":""}>Medium</option>
+            <option value="high" ${Store.settings.graphics==="high"?"selected":""}>High (Shadows)</option>
+          </select>
+        </label>
+        <label style="font-size:13px;">Camera Sensitivity (${Store.settings.sensitivity.toFixed(1)}x)
+          <input id="set-sens" type="range" min="0.5" max="2.0" step="0.1" value="${Store.settings.sensitivity}" style="width:100%;" />
+        </label>
+        <label style="font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+          Sound Effects <input id="set-mute" type="checkbox" ${!Store.settings.muted?"checked":""} />
+        </label>
+        <label style="font-size:12px;">Multiplayer Socket.io Server URL
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input id="set-url" class="input-box" value="${escapeHtml(Store.serverUrl)}" placeholder="https://your-server.example.com" />
+            <button id="set-url-btn" class="btn-primary btn-sm">Connect</button>
+          </div>
+        </label>
+      </div>`;
+    document.getElementById("set-gfx").addEventListener("change", e => { Store.settings.graphics = e.target.value; Store.saveSettings(); });
+    document.getElementById("set-sens").addEventListener("input", e => { Store.settings.sensitivity = parseFloat(e.target.value); Store.saveSettings(); });
+    document.getElementById("set-mute").addEventListener("change", e => {
+      Store.settings.muted = !e.target.checked; AudioEngine.muted = Store.settings.muted; Store.saveSettings(); updateHeader();
+    });
+    document.getElementById("set-url-btn").addEventListener("click", () => {
+      Store.serverUrl = document.getElementById("set-url").value.trim();
+      Store.saveSettings();
+      Multiplayer.connectSocket(Store.serverUrl);
+      showToast("Attempting Socket.io connection...");
+    });
+  }
+
+  function openAccountModal() {
+    const u = Store.getUser();
+    document.getElementById("acc-modal-body").innerHTML = `
+      <div class="panel-card">
+        <div style="font-size:16px;font-weight:900;">${escapeHtml(u.username)} ${u.isOwner ? '<span class="owner-badge">OWNER</span>' : ""}</div>
+        <div style="font-size:13px;color:var(--gold);font-weight:700;margin-top:4px;">Free Earned Robux: R$ ${u.robux.toLocaleString()}</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">Games Played: ${u.stats.gamesPlayed} • Coins: ${u.stats.coinsCollected}</div>
+      </div>
+      <div class="panel-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">Multiplayer Socket.io Server URL</div>
+        <div style="display:flex;gap:8px;">
+          <input id="acc-srv-url" class="input-box" value="${escapeHtml(Store.serverUrl)}" placeholder="Optional Socket.io URL" />
+          <button id="acc-srv-save" class="btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+      <button id="acc-logout-btn" class="btn-danger" style="width:100%;min-height:46px;font-size:14px;">Log Out / Switch Account</button>
+    `;
+    document.getElementById("acc-srv-save").addEventListener("click", () => {
+      Store.serverUrl = document.getElementById("acc-srv-url").value.trim();
+      Store.saveSettings(); Multiplayer.connectSocket(Store.serverUrl);
+      showToast("Server URL saved!");
+    });
+    document.getElementById("acc-logout-btn").addEventListener("click", () => {
+      Store.logOut();
+      document.getElementById("account-modal").classList.add("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("auth-overlay").classList.remove("hidden");
+    });
+    document.getElementById("account-modal").classList.remove("hidden");
+  }
+
+  /* ==================== ANDROID HARDWARE BACK HANDLER ==================== */
+  window.handleAndroidBack = function() {
+    if (!document.getElementById("ingame-menu-modal").classList.contains("hidden")) {
+      document.getElementById("ingame-menu-modal").classList.add("hidden"); return true;
+    }
+    if (GameEngine.active) { leaveGame(); return true; }
+    if (!document.getElementById("game-details-modal").classList.contains("hidden")) {
+      document.getElementById("game-details-modal").classList.add("hidden"); return true;
+    }
+    if (!document.getElementById("account-modal").classList.contains("hidden")) {
+      document.getElementById("account-modal").classList.add("hidden"); return true;
+    }
+    if (currentView !== "home" && !document.getElementById("app-shell").classList.contains("hidden")) {
+      navigateTo("home"); return true;
+    }
+    return false;
+  };
+
+  /* ==================== BOOT & GLOBAL EVENT WIRING ==================== */
+  Store.load();
+
+  let authMode = "login";
+  const tabLogin = document.getElementById("auth-tab-login");
+  const tabSignup = document.getElementById("auth-tab-signup");
+  const submitBtn = document.getElementById("auth-submit-btn");
+  const authErr = document.getElementById("auth-error");
+
+  function setAuthMode(mode) {
+    authMode = mode; authErr.textContent = "";
+    tabLogin.className = mode === "login" ? "btn-primary" : "btn-secondary";
+    tabSignup.className = mode === "signup" ? "btn-primary" : "btn-secondary";
+    submitBtn.textContent = mode === "login" ? "Log In & Play" : "Create Account & Play";
+  }
+  tabLogin.addEventListener("click", () => setAuthMode("login"));
+  tabSignup.addEventListener("click", () => setAuthMode("signup"));
+
+  function enterApp() {
+    document.getElementById("auth-overlay").classList.add("hidden");
+    document.getElementById("app-shell").classList.remove("hidden");
+    updateHeader();
+    Multiplayer.connectSocket(Store.serverUrl);
+    navigateTo("home");
+  }
+
+  submitBtn.addEventListener("click", () => {
+    const user = document.getElementById("auth-username").value;
+    const pass = document.getElementById("auth-password").value;
+    const res = authMode === "login" ? Store.logIn(user, pass) : Store.signUp(user, pass);
+    if (!res.ok) { authErr.textContent = res.error; return; }
+    AudioEngine.playUnlock();
+    enterApp();
+  });
+
+  document.getElementById("auth-quick-btn").addEventListener("click", () => {
+    const rnd = "BloxPlayer" + Math.floor(100 + Math.random() * 899);
+    Store.signUp(rnd, "blox1234");
+    AudioEngine.playUnlock();
+    enterApp();
+  });
+
+  // Nav bindings
+  document.querySelectorAll(".nav-btn, .quick-chip[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => navigateTo(btn.dataset.view));
+  });
+  document.getElementById("hdr-sound-btn").addEventListener("click", () => {
+    Store.settings.muted = !Store.settings.muted;
+    AudioEngine.muted = Store.settings.muted;
+    Store.saveSettings(); updateHeader();
+  });
+  document.getElementById("hdr-robux-btn").addEventListener("click", () => navigateTo("quests"));
+  document.getElementById("hdr-account-btn").addEventListener("click", openAccountModal);
+  document.getElementById("header-profile-btn").addEventListener("click", openAccountModal);
+  document.getElementById("chip-net-status").addEventListener("click", openAccountModal);
+  document.getElementById("acc-close-btn").addEventListener("click", () => document.getElementById("account-modal").classList.add("hidden"));
+
+  // Game Details modal bindings
+  document.getElementById("gd-close-btn").addEventListener("click", () => document.getElementById("game-details-modal").classList.add("hidden"));
+  document.getElementById("gd-play-btn").addEventListener("click", () => {
+    document.getElementById("game-details-modal").classList.add("hidden");
+    const g = Store.getGameById(selectedGameId);
+    launchGame(g, Store.getServersForGame(g.id)[0]);
+  });
+  document.getElementById("gd-tab-about").addEventListener("click", () => {
+    document.getElementById("gd-tab-about").classList.add("active");
+    document.getElementById("gd-tab-servers").classList.remove("active");
+    document.getElementById("gd-about-body").classList.remove("hidden");
+    document.getElementById("gd-servers-body").classList.add("hidden");
+  });
+  document.getElementById("gd-tab-servers").addEventListener("click", () => {
+    document.getElementById("gd-tab-servers").classList.add("active");
+    document.getElementById("gd-tab-about").classList.remove("active");
+    document.getElementById("gd-servers-body").classList.remove("hidden");
+    document.getElementById("gd-about-body").classList.add("hidden");
+  });
+  document.getElementById("gd-like-btn").addEventListener("click", () => {
+    const u = Store.getUser();
+    if (!u.likedGames.includes(selectedGameId)) { u.likedGames.push(selectedGameId); Store.saveAccounts(); AudioEngine.playCoin(); }
+    openGameDetails(selectedGameId);
+  });
+  document.getElementById("gd-fav-btn").addEventListener("click", () => {
+    const u = Store.getUser();
+    if (!u.favGames.includes(selectedGameId)) u.favGames.push(selectedGameId);
+    else u.favGames = u.favGames.filter(x => x !== selectedGameId);
+    Store.saveAccounts(); AudioEngine.playClick(); openGameDetails(selectedGameId);
+  });
+
+  // In-game HUD & Pause Menu bindings
+  document.getElementById("hud-menu-btn").addEventListener("click", openInGameMenu);
+  document.getElementById("igm-close-btn").addEventListener("click", () => document.getElementById("ingame-menu-modal").classList.add("hidden"));
+  document.getElementById("igm-reset-btn").addEventListener("click", () => {
+    document.getElementById("ingame-menu-modal").classList.add("hidden");
+    GameEngine.resetPlayer();
+  });
+  document.getElementById("igm-leave-btn").addEventListener("click", leaveGame);
+  document.getElementById("igm-tab-players").addEventListener("click", () => {
+    document.getElementById("igm-tab-players").classList.add("active");
+    document.getElementById("igm-tab-settings").classList.remove("active");
+    document.getElementById("igm-players-body").classList.remove("hidden");
+    document.getElementById("igm-settings-body").classList.add("hidden");
+  });
+  document.getElementById("igm-tab-settings").addEventListener("click", () => {
+    document.getElementById("igm-tab-settings").classList.add("active");
+    document.getElementById("igm-tab-players").classList.remove("active");
+    document.getElementById("igm-settings-body").classList.remove("hidden");
+    document.getElementById("igm-players-body").classList.add("hidden");
+  });
+
+  document.getElementById("hud-chat-btn").addEventListener("click", () => {
+    AudioEngine.playClick();
+    document.getElementById("hud-chat-box").classList.toggle("hidden");
+  });
+  document.getElementById("hud-lb-toggle").addEventListener("click", () => {
+    AudioEngine.playClick();
+    document.getElementById("hud-leaderboard").classList.toggle("hidden");
+  });
+  document.getElementById("hud-chat-send").addEventListener("click", () => {
+    const inp = document.getElementById("hud-chat-input");
+    if (inp.value.trim()) { Multiplayer.sendChat(inp.value); inp.value = ""; }
+  });
+  document.querySelectorAll(".quick-say").forEach(b => b.addEventListener("click", () => Multiplayer.sendChat(b.dataset.msg)));
+
+  window.addEventListener("resize", () => {
+    if (GameEngine.active && GameEngine.renderer && GameEngine.camera) {
+      GameEngine.camera.aspect = window.innerWidth / window.innerHeight;
+      GameEngine.camera.updateProjectionMatrix();
+      GameEngine.renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  });
+
+  // Auto-enter if already logged in
+  if (Store.getUser() && !Store.isBanned(Store.getUser().username)) {
+    enterApp();
+  }
+})();
+</script>
+</body>
+</html>

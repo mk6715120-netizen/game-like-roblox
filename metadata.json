@@ -1,0 +1,6 @@
+{
+  "name": "BloxVerse",
+  "description": "Mobile-first Roblox-style 3D multi-game platform, avatar shop, multiplayer rooms, friends system, and AI Create Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
