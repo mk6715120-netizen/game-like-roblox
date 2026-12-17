@@ -373,6 +373,49 @@
     z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: none;
     max-width: 90vw; text-align: center;
   }
+
+  /* Owner Announcements */
+  .global-announce-banner {
+    margin: 8px 12px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #78350F, #B45309);
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+  .announce-close-btn {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 10px;
+    background: rgba(17,18,20,0.45);
+    color: #FEF3C7;
+    font-weight: 900;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hud-announce-banner {
+    position: absolute;
+    top: calc(64px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(360px, 88vw);
+    z-index: 57;
+    background: linear-gradient(135deg, rgba(120,53,15,0.95), rgba(180,83,9,0.95));
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  }
 </style>
 </head>
 <body>
@@ -431,6 +474,8 @@
     <button class="quick-chip owner-chip hidden" id="chip-owner-panel" data-view="owner">👑 Owner Panel</button>
     <button class="quick-chip" id="chip-net-status">🔴 Offline (Connect)</button>
   </div>
+
+  <div id="global-announce-banner" class="global-announce-banner hidden"></div>
 
   <main id="main-content"></main>
 
@@ -522,6 +567,8 @@
       <button id="hud-chat-send" class="btn-primary btn-sm">Send</button>
     </div>
   </div>
+
+  <div id="hud-announce-banner" class="hud-announce-banner hidden"></div>
 
   <div id="thumbstick-zone">
     <div class="stick-base"><div id="stick-knob" class="stick-knob"></div></div>
@@ -785,12 +832,14 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
     DELETED_GAMES: "bloxverse_deleted_games_v1",
     BANNED: "bloxverse_banned_users_v1",
     SERVER_URL: "bloxverse_socket_url_v1",
-    SETTINGS: "bloxverse_settings_v1"
+    SETTINGS: "bloxverse_settings_v1",
+    ANNOUNCEMENT: "bloxverse_owner_announce_v1",
+    DISMISSED_ANNOUNCE_TS: "bloxverse_dismissed_announce_ts_v1"
   };
 
   const BAD_WORDS = ["badword", "stupid", "idiot", "dumb", "hate", "kill", "noobfail", "trash"];
-  function filterSafeChat(text) {
-    let out = String(text || "").trim().slice(0, 90);
+  function filterSafeChat(text, maxLen = 90) {
+    let out = String(text || "").trim().slice(0, maxLen);
     BAD_WORDS.forEach(w => {
       const rx = new RegExp("\\b" + w + "\\b", "gi");
       out = out.replace(rx, "####");
@@ -815,6 +864,8 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
     bannedUsers: [],
     serverUrl: "",
     settings: { graphics: "high", sensitivity: 1.0, shiftLock: false, muted: false },
+    announcement: null,
+    dismissedAnnounceTs: 0,
     servers: [],
 
     load() {
@@ -826,6 +877,8 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
         this.bannedUsers = JSON.parse(localStorage.getItem(KEYS.BANNED) || "[]");
         this.serverUrl = localStorage.getItem(KEYS.SERVER_URL) || "";
         this.settings = Object.assign(this.settings, JSON.parse(localStorage.getItem(KEYS.SETTINGS) || "{}"));
+        this.announcement = JSON.parse(localStorage.getItem(KEYS.ANNOUNCEMENT) || "null");
+        this.dismissedAnnounceTs = Number(localStorage.getItem(KEYS.DISMISSED_ANNOUNCE_TS) || "0");
         Object.values(this.accounts).forEach(acc => {
           if (Array.isArray(acc.friends)) {
             acc.friends = acc.friends.filter(f => !LEGACY_BOT_NAMES.includes(String(f).toLowerCase()));
@@ -845,6 +898,15 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
     saveSettings() {
       localStorage.setItem(KEYS.SETTINGS, JSON.stringify(this.settings));
       localStorage.setItem(KEYS.SERVER_URL, this.serverUrl);
+    },
+    saveAnnouncement(ann) {
+      this.announcement = ann && ann.text ? ann : null;
+      if (this.announcement) localStorage.setItem(KEYS.ANNOUNCEMENT, JSON.stringify(this.announcement));
+      else localStorage.removeItem(KEYS.ANNOUNCEMENT);
+    },
+    dismissAnnouncement(ts) {
+      this.dismissedAnnounceTs = Number(ts) || 0;
+      localStorage.setItem(KEYS.DISMISSED_ANNOUNCE_TS, String(this.dismissedAnnounceTs));
     },
 
     createDefaultAccount(username, password) {
@@ -1477,6 +1539,10 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
       this.updateHUD();
       this.bindControls();
       Multiplayer.joinRoom(game, server);
+      if (Store.announcement && Store.announcement.text && Store.announcement.ts !== Store.dismissedAnnounceTs) {
+        showHudAnnouncement(Store.announcement);
+        Multiplayer.pushChat(Store.announcement.by || "Owner", "📢 " + Store.announcement.text, true);
+      }
 
       let lastTime = performance.now();
       const loop = (now) => {
@@ -2016,6 +2082,12 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
       this.active = false;
       if (this.raf) cancelAnimationFrame(this.raf);
       this.raf = null;
+      if (typeof hudAnnounceTimer !== "undefined" && hudAnnounceTimer) {
+        clearTimeout(hudAnnounceTimer);
+        hudAnnounceTimer = null;
+      }
+      const hudAnn = document.getElementById("hud-announce-banner");
+      if (hudAnn) hudAnn.classList.add("hidden");
       Multiplayer.leaveRoom();
       if (this.renderer) { this.renderer.dispose(); this.renderer = null; }
       this.scene = null;
@@ -2169,6 +2241,9 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
           Store.customGames = Store.customGames.filter(g => g.id !== data.gameId);
           if (!Store.deletedGameIds.includes(data.gameId)) Store.deletedGameIds.push(data.gameId);
           Store.saveCatalogState(); Store.initServers();
+        });
+        this.socket.on("owner_announce", data => {
+          applyAnnouncement(data, true);
         });
       } catch (e) { this.online = false; this.updateNetChip(); }
     },
@@ -2382,6 +2457,83 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 
   function escapeHtml(s) {
     return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  let hudAnnounceTimer = null;
+  function renderAnnouncementBanner() {
+    const el = document.getElementById("global-announce-banner");
+    if (!el) return;
+    const ann = Store.announcement;
+    if (!ann || !ann.text || ann.ts === Store.dismissedAnnounceTs) {
+      el.classList.add("hidden");
+      el.innerHTML = "";
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML = `
+      <div style="font-size:20px;flex-shrink:0;">📢</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:10px;font-weight:900;color:#FDE68A;letter-spacing:0.4px;">OWNER ANNOUNCEMENT • ${escapeHtml(ann.by || "Owner")}</div>
+        <div style="font-size:13px;font-weight:800;color:#FFFBEB;line-height:1.3;word-break:break-word;">${escapeHtml(ann.text)}</div>
+      </div>
+      <button class="announce-close-btn" id="global-announce-close" aria-label="Dismiss Announcement">✕</button>
+    `;
+    document.getElementById("global-announce-close").addEventListener("click", () => {
+      AudioEngine.playClick();
+      Store.dismissAnnouncement(ann.ts);
+      renderAnnouncementBanner();
+    });
+  }
+
+  function showHudAnnouncement(ann) {
+    const hudEl = document.getElementById("hud-announce-banner");
+    if (!hudEl) return;
+    if (!ann || !ann.text) {
+      hudEl.classList.add("hidden");
+      hudEl.innerHTML = "";
+      return;
+    }
+    hudEl.classList.remove("hidden");
+    hudEl.innerHTML = `
+      <div style="font-size:18px;flex-shrink:0;">📢</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:10px;font-weight:900;color:#FDE68A;">OWNER ANNOUNCEMENT • ${escapeHtml(ann.by || "Owner")}</div>
+        <div style="font-size:12px;font-weight:800;color:#FFFBEB;line-height:1.25;word-break:break-word;">${escapeHtml(ann.text)}</div>
+      </div>
+      <button class="announce-close-btn" id="hud-announce-close" aria-label="Close Announcement">✕</button>
+    `;
+    document.getElementById("hud-announce-close").addEventListener("click", () => {
+      AudioEngine.playClick();
+      hudEl.classList.add("hidden");
+    });
+    if (hudAnnounceTimer) clearTimeout(hudAnnounceTimer);
+    hudAnnounceTimer = setTimeout(() => hudEl.classList.add("hidden"), 10000);
+  }
+
+  function applyAnnouncement(data, notify = true) {
+    if (!data || !String(data.text || "").trim()) {
+      Store.saveAnnouncement(null);
+      renderAnnouncementBanner();
+      showHudAnnouncement(null);
+      return;
+    }
+    const cleanText = filterSafeChat(data.text, 180);
+    if (!cleanText) return;
+    const ann = {
+      text: cleanText,
+      by: String(data.by || "Owner"),
+      ts: Number(data.ts) || Date.now()
+    };
+    Store.saveAnnouncement(ann);
+    renderAnnouncementBanner();
+    if (GameEngine.active) {
+      showHudAnnouncement(ann);
+      Multiplayer.pushChat(ann.by, "📢 " + ann.text, true);
+    }
+    if (notify) {
+      AudioEngine.playUnlock();
+      showToast("📢 " + ann.by + ": " + ann.text);
+    }
   }
 
   function updateHeader() {
@@ -3023,13 +3175,26 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
       ...Object.values(Multiplayer.onlineUsers).map(o => o.username)
     ]));
     const allGames = Store.getAllGames();
+    const curAnn = Store.announcement;
 
     main.innerHTML = `
       <div class="hero-banner" style="border-color:var(--gold);background:linear-gradient(135deg,#78350F,#191B1D);">
         <div>
           <div class="owner-badge" style="display:inline-block;margin-bottom:4px;">👑 OWNER CONTROL PANEL</div>
           <div style="font-size:17px;font-weight:900;">Admin Authority Active</div>
-          <div style="font-size:12px;color:#FDE68A;">Manage Robux, players, bans, and the live catalog.</div>
+          <div style="font-size:12px;color:#FDE68A;">Manage announcements, Robux, players, bans, and the live catalog.</div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="border-color:rgba(245,184,65,0.45);">
+        <div style="font-weight:800;margin-bottom:8px;">📢 Make Announcement</div>
+        <textarea id="own-announce-input" class="input-box" rows="2" maxlength="180" placeholder="Write an announcement for all players..." style="margin-bottom:8px;resize:vertical;">${curAnn ? escapeHtml(curAnn.text) : ""}</textarea>
+        <div style="display:flex;gap:8px;margin-bottom:6px;">
+          <button id="own-announce-btn" class="btn-primary" style="flex:2;">📢 Send Announcement</button>
+          <button id="own-clear-announce-btn" class="btn-secondary" style="flex:1;">Clear</button>
+        </div>
+        <div style="font-size:12px;color:${curAnn ? "#FDE68A" : "var(--text-dim)"};">
+          ${curAnn ? `Live now: "${escapeHtml(curAnn.text)}"` : "No active announcement right now."}
         </div>
       </div>
 
@@ -3078,6 +3243,23 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
         `).join("")}
       </div>
     `;
+
+    document.getElementById("own-announce-btn").addEventListener("click", () => {
+      const raw = document.getElementById("own-announce-input").value.trim();
+      if (!raw) { showToast("Write an announcement message first."); return; }
+      const clean = filterSafeChat(raw, 180);
+      const ann = { text: clean, by: u.username, ts: Date.now() };
+      applyAnnouncement(ann, true);
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("owner_announce", ann);
+      renderOwnerPanel(main);
+    });
+    document.getElementById("own-clear-announce-btn").addEventListener("click", () => {
+      applyAnnouncement(null, false);
+      if (Multiplayer.socket && Multiplayer.online) Multiplayer.socket.emit("owner_announce", { text: "" });
+      AudioEngine.playClick();
+      showToast("Announcement cleared.");
+      renderOwnerPanel(main);
+    });
 
     document.getElementById("own-1m-self").addEventListener("click", () => {
       u.robux += 1000000; Store.saveAccounts(); updateHeader(); AudioEngine.playUnlock();
@@ -3346,6 +3528,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
     document.getElementById("auth-overlay").classList.add("hidden");
     document.getElementById("app-shell").classList.remove("hidden");
     updateHeader();
+    renderAnnouncementBanner();
     Multiplayer.connectSocket(Store.serverUrl);
     navigateTo("home");
   }
